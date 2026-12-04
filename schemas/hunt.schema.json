@@ -1,0 +1,685 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:hunt",
+  "title": "Hunt definition",
+  "description": "The reusable plan for a hunt. Holds no results.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "approved",
+              "active"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "peak_type": {
+            "const": "hypothesis"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peak": {
+            "required": [
+              "hypothesis",
+              "rationale",
+              "met_hypothesis",
+              "null_hypothesis"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "peak_type": {
+            "const": "baseline"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "schedule"
+        ],
+        "properties": {
+          "peak": {
+            "required": [
+              "question",
+              "metric",
+              "entity_keys",
+              "method",
+              "normal_window_days",
+              "evaluation_window_days",
+              "deviation_rule"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "peak_type": {
+            "const": "math"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "schedule"
+        ],
+        "properties": {
+          "peak": {
+            "required": [
+              "method",
+              "features",
+              "training_window_days",
+              "scoring_window_days",
+              "threshold"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "origin": {
+            "properties": {
+              "trigger": {
+                "const": "self_research"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "research"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "hunt"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "proposed",
+        "approved",
+        "active",
+        "retired",
+        "superseded"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/hunt_id"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "maxLength": 80
+    },
+    "version": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/semver"
+    },
+    "peak_type": {
+      "enum": [
+        "hypothesis",
+        "baseline",
+        "math"
+      ]
+    },
+    "origin": {
+      "type": "object",
+      "properties": {
+        "trigger": {
+          "enum": [
+            "self_research",
+            "request",
+            "incident_followup",
+            "manual"
+          ]
+        },
+        "request_ref": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/nullable_ref"
+        },
+        "topic": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "maxLength": 120
+            },
+            "type": {
+              "enum": [
+                "vulnerability",
+                "tool",
+                "actor",
+                "technique",
+                "behaviour"
+              ]
+            },
+            "refs": {
+              "type": "array",
+              "items": {
+                "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/external_ref"
+              }
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "type"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "trigger",
+        "topic"
+      ]
+    },
+    "research": {
+      "type": "object",
+      "properties": {
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "pattern": "^https?://"
+              },
+              "tier": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 4
+              },
+              "publisher": {
+                "type": "string"
+              },
+              "retrieved": {
+                "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/date"
+              },
+              "claims": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "value": {}
+                  },
+                  "patternProperties": {
+                    "^x-": {}
+                  },
+                  "additionalProperties": false,
+                  "required": [
+                    "type",
+                    "value"
+                  ]
+                }
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "url",
+              "tier",
+              "retrieved"
+            ]
+          },
+          "minItems": 1
+        },
+        "prevalence": {
+          "type": "object",
+          "properties": {
+            "score": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "confidence": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "factors": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "weights_version": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/semver"
+            },
+            "computed_at": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "score",
+            "confidence",
+            "factors",
+            "weights_version",
+            "computed_at"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "sources"
+      ]
+    },
+    "peak": {
+      "type": "object",
+      "properties": {
+        "hypothesis": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/short_text"
+        },
+        "rationale": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/short_text"
+        },
+        "met_hypothesis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "minItems": 1
+        },
+        "null_hypothesis": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "minItems": 1
+        },
+        "question": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "metric": {
+          "type": "string"
+        },
+        "entity_keys": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "method": {
+          "enum": [
+            "stack_count",
+            "frequency",
+            "percentile",
+            "time_series",
+            "clustering",
+            "classification",
+            "other"
+          ]
+        },
+        "normal_window_days": {
+          "type": "integer"
+        },
+        "evaluation_window_days": {
+          "type": "integer"
+        },
+        "deviation_rule": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "training_window_days": {
+          "type": "integer"
+        },
+        "scoring_window_days": {
+          "type": "integer"
+        },
+        "threshold": {
+          "type": "number"
+        },
+        "model_ref": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "attack": {
+      "allOf": [
+        {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/attack"
+        },
+        {
+          "required": [
+            "release"
+          ]
+        }
+      ]
+    },
+    "scope_template": {
+      "type": "object",
+      "properties": {
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attack_platforms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+          }
+        },
+        "asset_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+          }
+        },
+        "identity_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+          }
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "lookback_policy": {
+      "type": "object",
+      "properties": {
+        "rule": {
+          "enum": [
+            "cve_disclosure",
+            "tool_availability",
+            "default_90",
+            "persistence_full",
+            "baseline_30_7",
+            "math",
+            "request"
+          ]
+        },
+        "anchors": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/date"
+          }
+        },
+        "pre_disclosure_buffer_days": {
+          "type": "integer"
+        },
+        "per_asset_end": {
+          "type": "string"
+        },
+        "max_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "max_days"
+      ]
+    },
+    "data_requirements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "data_component": {
+            "type": "string"
+          },
+          "datasets": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ds_id"
+            },
+            "minItems": 1
+          },
+          "required_fields": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "data_component",
+          "datasets"
+        ]
+      },
+      "minItems": 1
+    },
+    "queries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/query_id"
+          },
+          "purpose": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "phase": {
+            "enum": [
+              "prepare",
+              "execute"
+            ]
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/query_id"
+            }
+          },
+          "logic_summary": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "implementations": {
+            "type": "array",
+            "items": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/implementation"
+            },
+            "minItems": 1
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "purpose",
+          "phase",
+          "logic_summary",
+          "implementations"
+        ]
+      },
+      "minItems": 1
+    },
+    "criteria": {
+      "type": "object",
+      "properties": {
+        "inconclusive_when": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "notability_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "inconclusive_when"
+      ]
+    },
+    "schedule": {
+      "type": "object",
+      "properties": {
+        "cadence": {
+          "enum": [
+            "once",
+            "daily",
+            "weekly",
+            "monthly"
+          ]
+        },
+        "next_due": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/date"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "cadence"
+      ]
+    },
+    "act_plan": {
+      "type": "object",
+      "properties": {
+        "expected_outcomes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "gap",
+              "detection",
+              "context_entry",
+              "risk"
+            ]
+          }
+        },
+        "dissemination": {
+          "type": "object",
+          "properties": {
+            "audience": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "tlp": {
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/tlp"
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "history",
+    "slug",
+    "version",
+    "peak_type",
+    "origin",
+    "peak",
+    "attack",
+    "scope_template",
+    "lookback_policy",
+    "data_requirements",
+    "queries",
+    "criteria"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

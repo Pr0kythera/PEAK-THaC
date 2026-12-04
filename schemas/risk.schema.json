@@ -1,0 +1,162 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:risk",
+  "title": "Risk",
+  "description": "A risk the security team raises to another function.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "raised",
+              "accepted",
+              "mitigating",
+              "mitigated",
+              "transferred",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "raised",
+              "accepted",
+              "mitigating",
+              "mitigated",
+              "transferred",
+              "closed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "register"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "risk"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "raised",
+        "accepted",
+        "mitigating",
+        "mitigated",
+        "transferred",
+        "closed",
+        "rejected"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/rsk_id"
+    },
+    "risk_category": {
+      "enum": [
+        "exposure",
+        "control_weakness",
+        "process",
+        "third_party",
+        "compliance"
+      ]
+    },
+    "statement": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/short_text"
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "likelihood": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "impact": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "severity": {
+      "type": "string"
+    },
+    "evidence_refs": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/record_id"
+      },
+      "minItems": 1
+    },
+    "owner_function": {
+      "type": "string"
+    },
+    "register": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/external_link"
+    },
+    "treatment": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "enum": [
+            "accept",
+            "mitigate",
+            "transfer",
+            "avoid"
+          ]
+        },
+        "target_date": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/date"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "decision"
+      ]
+    }
+  },
+  "required": [
+    "history",
+    "risk_category",
+    "statement",
+    "affected",
+    "likelihood",
+    "impact",
+    "severity",
+    "evidence_refs",
+    "owner_function"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

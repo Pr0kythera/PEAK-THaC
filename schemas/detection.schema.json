@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:detection",
+  "title": "Detection",
+  "description": "A detection outcome: new, modify, retire or coverage_confirmed.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "in_progress",
+              "implemented",
+              "verified",
+              "retired"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "detection_type": {
+            "const": "new"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "implementations",
+          "backtest",
+          "entity_mapping"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "detection_type": {
+            "const": "modify"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "target_rule",
+          "change",
+          "backtest"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "detection_type": {
+            "enum": [
+              "retire",
+              "coverage_confirmed"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "target_rule"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "detection_type": {
+            "const": "coverage_confirmed"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "coverage_evidence"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "detection"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "accepted",
+        "in_progress",
+        "implemented",
+        "verified",
+        "rejected",
+        "duplicate",
+        "retired"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/det_id"
+    },
+    "detection_type": {
+      "enum": [
+        "new",
+        "modify",
+        "retire",
+        "coverage_confirmed"
+      ]
+    },
+    "target_rule": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/nullable_ref"
+    },
+    "attack": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/attack"
+    },
+    "implementations": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/implementation"
+      },
+      "minItems": 1
+    },
+    "change": {
+      "type": "object",
+      "properties": {
+        "diff": {
+          "type": "string"
+        },
+        "narrowing": {
+          "type": "boolean"
+        },
+        "diff_labels": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "added_exclusion",
+              "added_allowlist",
+              "raised_threshold",
+              "removed_dataset",
+              "shortened_lookback",
+              "widened_scope",
+              "new_rule"
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "diff",
+        "narrowing",
+        "diff_labels"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "diff_labels": {
+                "contains": {
+                  "enum": [
+                    "added_exclusion",
+                    "added_allowlist",
+                    "raised_threshold",
+                    "removed_dataset",
+                    "shortened_lookback"
+                  ]
+                }
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "narrowing": {
+                "const": true
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "narrowing": {
+                "const": false
+              }
+            }
+          }
+        }
+      ]
+    },
+    "backtest": {
+      "type": "object",
+      "properties": {
+        "window": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/window"
+        },
+        "alerts_total": {
+          "type": "integer"
+        },
+        "alerts_per_day": {
+          "type": "number"
+        },
+        "true_positives": {
+          "type": "integer"
+        },
+        "known_benign": {
+          "type": "integer"
+        },
+        "known_benign_refs": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "window",
+        "alerts_total",
+        "alerts_per_day"
+      ]
+    },
+    "entity_mapping": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "entity_type": {
+            "enum": [
+              "host",
+              "account",
+              "ip",
+              "process",
+              "file",
+              "url"
+            ]
+          },
+          "field": {
+            "type": "string"
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "entity_type",
+          "field"
+        ]
+      },
+      "minItems": 1
+    },
+    "suggested_settings": {
+      "type": "object",
+      "properties": {
+        "frequency": {
+          "type": "string",
+          "pattern": "^P"
+        },
+        "lookback": {
+          "type": "string",
+          "pattern": "^P"
+        },
+        "severity": {
+          "enum": [
+            "informational",
+            "low",
+            "medium",
+            "high",
+            "critical"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "coverage_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "run",
+              "alerts",
+              "emulation"
+            ]
+          },
+          "ref": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ref"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "ref"
+        ]
+      },
+      "minItems": 1
+    },
+    "fingerprint": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/sha256"
+    },
+    "work_item": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/external_link"
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ref"
+        },
+        "at": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "ref",
+        "at"
+      ]
+    }
+  },
+  "required": [
+    "history",
+    "detection_type",
+    "attack",
+    "fingerprint"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

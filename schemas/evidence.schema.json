@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:evidence",
+  "title": "Evidence",
+  "description": "Embedded result rows for a notable finding. All string cells are labelled.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "redacted",
+              "disposed"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "disposition"
+        ]
+      },
+      "else": {
+        "required": [
+          "blocks"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "evidence"
+    },
+    "status": {
+      "enum": [
+        "sealed",
+        "redacted",
+        "disposed"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/evd_id"
+    },
+    "run_ref": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/run_id"
+    },
+    "finding_ref": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/fnd_id"
+    },
+    "notability_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "embed_reason": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "caps": {
+      "type": "object",
+      "properties": {
+        "max_rows_per_query": {
+          "type": "integer",
+          "maximum": 25
+        },
+        "max_cell_chars": {
+          "type": "integer",
+          "maximum": 512
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_rows_per_query",
+        "max_cell_chars"
+      ]
+    },
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "query_id": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/query_id"
+          },
+          "executed_query_sha256": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/sha256"
+          },
+          "window": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/window"
+          },
+          "rows_total": {
+            "type": "integer"
+          },
+          "rows_embedded": {
+            "type": "integer",
+            "maximum": 25
+          },
+          "columns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "value": {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "maxLength": 512
+                          },
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "array",
+                            "items": {
+                              "type": "string",
+                              "maxLength": 512
+                            }
+                          }
+                        ]
+                      },
+                      "trust": {
+                        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/trust"
+                      },
+                      "markers": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "patternProperties": {
+                      "^x-": {}
+                    },
+                    "additionalProperties": false,
+                    "required": [
+                      "value",
+                      "trust"
+                    ]
+                  },
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "boolean"
+                  },
+                  {
+                    "type": "null"
+                  },
+                  {
+                    "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+                  }
+                ]
+              }
+            },
+            "maxItems": 25
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "query_id",
+          "executed_query_sha256",
+          "window",
+          "rows_total",
+          "rows_embedded",
+          "columns",
+          "rows"
+        ]
+      }
+    },
+    "marker_scan": {
+      "type": "object",
+      "properties": {
+        "hits": {
+          "type": "integer"
+        },
+        "action": {
+          "enum": [
+            "flagged_not_stripped"
+          ]
+        },
+        "effect_on_classification": {
+          "enum": [
+            "none"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "hits"
+      ]
+    },
+    "disposition": {
+      "type": "object",
+      "properties": {
+        "policy_ref": {
+          "type": "string"
+        },
+        "actor": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/identity"
+        },
+        "at": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+        },
+        "removed_hashes": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/sha256"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "policy_ref",
+        "actor",
+        "at"
+      ]
+    }
+  },
+  "required": [
+    "run_ref",
+    "finding_ref",
+    "notability_score",
+    "embed_reason",
+    "caps",
+    "marker_scan"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}
