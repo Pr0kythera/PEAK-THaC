@@ -1,0 +1,58 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: context_entry
+id: ctx-01M8NJ1KK0X9KC5HSB5EXYHRCR
+title: web-a-07 ran a PHP2Shell-vulnerable PHP build until 2026-11-27
+status: promoted
+created: 2026-11-30T06:25:00Z
+modified: 2026-11-30T06:25:03Z
+author: {type: agent, identity: workflow/hunt-prepare}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-prepare
+  workflow_version: 11
+  prompt_version: none-deterministic
+  model: none
+  execution_ref: <execution id>
+tlp: amber
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- {type: references, target: 'cve:CVE-2026-109618'}
+subject:
+  type: host
+  key: <endpoint device id>
+  display_name: web-a-07.prod.example.internal
+assertion:
+  predicate: runs_software
+  value:
+    software: php
+    version: 8.4.26
+    vulnerable_to: ['cve:CVE-2026-109618', 'cve:CVE-2026-109619']
+    remediated_at: 2026-11-27T22:14:00Z
+effect: increases_hunting
+source:
+  type: vulnerability_management
+  ref: <vulnerability record>
+  trust: trusted
+  extracted_by: deterministic
+confidence: 1.0
+corroboration:
+- method: deterministic_check
+  ref: <endpoint software inventory>
+  actor: workflow/hunt-prepare
+  at: 2026-11-30T06:25:02Z
+  result: match
+validity: {observed_at: !!timestamp '2026-11-30T06:25:00Z', ttl_days: 30}
+permitted_uses: [scoping, scoring]
+history:
+- at: 2026-11-30T06:25:00Z
+  actor: workflow/hunt-prepare
+  change: created
+  to: candidate
+- at: 2026-11-30T06:25:03Z
+  actor: workflow/hunt-prepare
+  change: promoted
+  from: candidate
+  to: promoted
+  note: Trusted source, increasing effect, deterministic corroboration

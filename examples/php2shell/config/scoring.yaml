@@ -1,0 +1,19 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+notability:
+  weights: {k: 0.35, d: 0.25, a: 0.2, r: 0.1, m: 0.1}
+  class_values:
+    suspicious: 0.4
+    likely_malicious: 0.7
+    injection_attempt: 0.8
+    confirmed_malicious: 1.0
+  threshold: 0.6
+  always_escalate_classes: [likely_malicious, confirmed_malicious, injection_attempt]
+risk_matrix:
+  scale: [1, 2, 3, 4, 5]
+  severity_bands:
+    low: [1, 6]
+    medium: [7, 12]
+    high: [13, 19]
+    critical: [20, 25]

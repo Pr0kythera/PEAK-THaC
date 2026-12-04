@@ -1,0 +1,59 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: context_entry
+id: ctx-01M8NV6JK0GC9PJ5F5V344AQ6S
+title: Deployment hook runs bash from PHP workers on Customer Portal hosts
+status: candidate
+created: 2026-11-30T09:05:00Z
+modified: 2026-11-30T09:05:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-context@1.3.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+subject:
+  type: process
+  key: cmdb:<application id>/opt/deploy/deploy-hook.sh
+  display_name: deploy-hook.sh
+assertion:
+  predicate: expected_behaviour
+  value:
+    parent_process: php-fpm8.4
+    child_process: bash
+    command_line_prefix: bash /opt/deploy/deploy-hook.sh
+    hosts: [web-a-03, web-a-11]
+    when: during approved change windows
+    observed_count: 11
+effect: reduces_hunting
+source:
+  type: hunt_run
+  ref: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  trust: untrusted
+  extracted_by: reader_agent
+confidence: 0.7
+corroboration:
+- method: second_source
+  ref: change-mgmt:CHG0041231
+  actor: workflow/context-check
+  at: 2026-11-30T09:05:30Z
+  result: match
+- method: second_source
+  ref: change-mgmt:CHG0041307
+  actor: workflow/context-check
+  at: 2026-11-30T09:05:31Z
+  result: match
+validity: {observed_at: !!timestamp '2026-11-30T09:05:00Z', ttl_days: 90}
+permitted_uses: [scoping]
+history:
+- at: 2026-11-30T09:05:00Z
+  actor: workflow/hunt-act
+  change: created
+  to: candidate
+  note: 'reduces_hunting: not used until a human promotes it'

@@ -1,0 +1,48 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: risk
+id: rsk-01M8NW21G009SRCHW4SZCKZH1H
+title: Internet-facing PHP host stayed unpatched for 37 days after the fix
+status: raised
+created: 2026-11-30T09:20:00Z
+modified: 2026-12-01T10:15:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-risk@1.0.0
+  model: <model id>
+  execution_ref: <execution id>
+reviewed_by: human/hunt-lead-1
+reviewed_date: 2026-12-01T10:15:00Z
+tlp: amber+strict
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- {type: references, target: fnd-01M8NR5H400TPRACYAD2SY2TK9}
+- {type: references, target: ctx-01M8NJ1KK0X9KC5HSB5EXYHRCR}
+risk_category: exposure
+statement: web-a-07 ran a vulnerable PHP build from the 2026-10-21 fix until 2026-11-27 and was exploited
+  inside that window. Patch SLAs for internet-facing hosts are not being met or measured.
+affected: [web-a-07, ctx-01M1GWD5W0VFSVQZHS7CMCBMVP]
+likelihood: 4
+impact: 4
+severity: high
+evidence_refs: [fnd-01M8NR5H400TPRACYAD2SY2TK9, ctx-01M8NJ1KK0X9KC5HSB5EXYHRCR]
+owner_function: infrastructure-operations
+register:
+  ref: risk-register:R-0142
+  external_status: Open
+  last_synced: 2026-12-04T06:00:00Z
+history:
+- at: 2026-11-30T09:20:00Z
+  actor: workflow/hunt-act
+  change: created
+  to: proposed
+- at: 2026-12-01T10:15:00Z
+  actor: human/hunt-lead-1
+  change: raised
+  from: proposed
+  to: raised
+  note: Raised to risk-register:R-0142

@@ -1,0 +1,328 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+# Note: q-02 deliberately ships with a column-name bug (ClientIP) that the run's fixer catches.
+schema_version: 0.2.0
+kind: hunt
+id: hunt-01M8K96NR073XRWWKKD7PR53DW
+title: PHP2Shell exploitation of internet-facing PHP web servers
+status: approved
+created: 2026-11-29T09:12:00Z
+modified: 2026-11-29T15:40:00Z
+author: {type: agent, identity: workflow/hunt-research}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-research
+  workflow_version: 9
+  prompt_version: research-planner@2.4.0
+  model: <model id>
+  execution_ref: <execution id>
+reviewed_by: human/hunt-lead-1
+reviewed_date: 2026-11-29T15:40:00Z
+tlp: amber
+relationships:
+- {type: covers, target: 'attack:T1190'}
+- {type: covers, target: 'attack:T1059.004'}
+- {type: covers, target: 'attack:T1105'}
+- {type: references, target: 'cve:CVE-2026-109618'}
+- {type: references, target: 'cve:CVE-2026-109619'}
+tags: [php2shell, web-tier, initial-access]
+slug: php2shell-webserver-exploitation
+version: 1.1.0
+peak_type: hypothesis
+origin:
+  trigger: self_research
+  request_ref: null
+  topic:
+    name: PHP2Shell
+    type: vulnerability
+    refs: ['cve:CVE-2026-109618', 'cve:CVE-2026-109619']
+research:
+  sources:
+  - url: https://f5.com/labs/articles/php2shell-exploitation-attempts-observed
+    tier: 2
+    publisher: F5 Labs
+    retrieved: 2026-11-29
+    claims:
+    - {type: patch_released, value: 2026-10-21}
+    - {type: exploitation_attempts_observed, value: true}
+    - type: scanner_user_agents
+      value: [php2shell-scan/1.0, php2shell-scanner/1.0]
+  - url: https://www.varonis.com/blog/php2shell
+    tier: 2
+    publisher: Varonis Threat Labs
+    retrieved: 2026-11-29
+    claims:
+    - type: technique_summary
+      value: Out-of-memory during upload-progress handling leads to use-after-free and RCE
+  prevalence:
+    score: 40
+    confidence: 0.67
+    factors:
+      exploitation: 0.5
+      epss: 0.9
+      actor_adoption: 0.0
+      breadth: 1.0
+      recency: 0.79
+    weights_version: 1.0.0
+    computed_at: 2026-11-29T09:10:00Z
+    x-note: EPSS value is synthetic for this example.
+peak:
+  hypothesis: An internet-facing PHP web server was exploited through PHP2Shell, and the PHP worker process
+    then spawned a shell, interpreter or download tool, wrote an executable to a temp directory, or connected
+    out to a public host.
+  rationale: The bug gives code execution inside the PHP runtime, so follow-on activity is attributed
+    to the PHP worker process.
+  met_hypothesis:
+  - A PHP worker child process downloads or executes a file from a public host
+  - An executable is written to a temp directory by the PHP worker process tree
+  - The PHP worker process tree keeps connecting to a public host after such a download
+  null_hypothesis:
+  - No shell, interpreter or downloader children of PHP workers in the achieved lookback
+  - No executable writes to temp directories by the PHP worker process tree
+attack:
+  release: v18
+  techniques:
+  - technique: attack:T1190
+    tactics: ['attack:TA0001']
+  - technique: attack:T1059.004
+    tactics: ['attack:TA0002']
+  - technique: attack:T1105
+    tactics: ['attack:TA0011']
+  detection_strategies: [<attack detection strategy ids>]
+  analytics: ['<attack analytic ids, linux>']
+scope_template:
+  environments: [cloud-a, cloud-b]
+  attack_platforms: [linux]
+  applications: [ctx-01M1GWD5W0VFSVQZHS7CMCBMVP, ctx-01M1GWPAV0HPCT09SAF06YZ665]
+  asset_groups: [ctx-01M5HYPBY06NM03KCCPFHN89JJ]
+  identity_groups: []
+  exclusions: []
+lookback_policy:
+  rule: cve_disclosure
+  anchors: {disclosure_date: 2026-10-21, earliest_itw: 2026-10-21}
+  pre_disclosure_buffer_days: 30
+  per_asset_end: patch_date_plus_1d
+  max_days: 365
+data_requirements:
+- data_component: <attack data component - process creation>
+  datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
+  required_fields: [InitiatingProcessFileName, FileName, ProcessCommandLine]
+- data_component: <attack data component - file creation>
+  datasets: [ds-01M6ADF6E0710RA1YGT8PC8PDN]
+  required_fields: [FolderPath, FileName, SHA256]
+- data_component: <attack data component - network connection creation>
+  datasets: [ds-01M6ADH110HQ8Q2ME0AM8XGM65]
+  required_fields: [RemoteIP, RemotePort, RemoteIPType]
+- data_component: <attack data component - application log content>
+  datasets: [ds-01M6ADJVM0M7RD7W3B54Y0PBD8]
+  required_fields: [ClientIp, RequestUri, UserAgent, ReceivedBytes]
+queries:
+- id: q-p01
+  purpose: Confirm endpoint telemetry exists for every in-scope host
+  phase: prepare
+  depends_on: []
+  logic_summary: Last check-in per in-scope host; hosts with no row have no endpoint telemetry.
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADBH80V8VH55QQ4NJCRWA5]
+    routing:
+    - {store: recent, max_age_days: 30}
+    parameters:
+    - &id001
+      name: host_list
+      type: string_list
+      source: builder
+      from: scope_resolved.hosts
+      escaping: string_literal
+    max_rows: 500
+    expected_columns:
+    - {name: DeviceName, type: string}
+    - {name: LastSeen, type: datetime}
+    - {name: OSPlatform, type: string}
+    query: |
+      DeviceInfo
+      | where TimeGenerated > ago(7d)
+      | where DeviceName in~ ({{host_list}})
+      | summarize LastSeen = max(TimeGenerated), OSPlatform = take_any(OSPlatform) by DeviceName
+      | take 500
+- id: q-01
+  purpose: PHP worker processes spawning shells, interpreters or download tools
+  phase: execute
+  depends_on: [q-p01]
+  logic_summary: Child processes of PHP workers that are shells, interpreters or downloaders, grouped
+    per host and command line.
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
+    routing: &id004
+    - {store: recent, max_age_days: 30}
+    - {store: retained, max_age_days: 365}
+    parameters:
+    - &id002 {name: window_start, type: datetime, source: builder}
+    - &id003 {name: window_end, type: datetime, source: builder}
+    - *id001
+    max_rows: 2000
+    expected_columns:
+    - {name: DeviceName, type: string}
+    - {name: InitiatingProcessFileName, type: string}
+    - {name: FileName, type: string}
+    - {name: ProcessCommandLine, type: string}
+    - {name: Count, type: long}
+    - {name: FirstSeen, type: datetime}
+    - {name: LastSeen, type: datetime}
+    query: |
+      DeviceProcessEvents
+      | where TimeGenerated between ({{window_start}} .. {{window_end}})
+      | where DeviceName in~ ({{host_list}})
+      | where InitiatingProcessFileName startswith "php" or InitiatingProcessFileName in~ ("httpd", "apache2", "lsphp", "frankenphp")
+      | where FileName in~ ("sh", "bash", "dash", "curl", "wget", "python3", "perl", "nc", "ncat", "base64")
+      | summarize Count = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+          by DeviceName, InitiatingProcessFileName, FileName, ProcessCommandLine
+      | take 2000
+  - language: sigma
+    datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
+    parameters: []
+    query: |
+      title: PHP worker spawns a shell or download tool
+      status: experimental
+      logsource:
+        product: linux
+        category: process_creation
+      detection:
+        parent:
+          ParentImage|endswith: ['/php-fpm', '/php-fpm8.4', '/php', '/php-cgi', '/httpd', '/apache2', '/lsphp', '/frankenphp']
+        child:
+          Image|endswith: ['/sh', '/bash', '/dash', '/curl', '/wget', '/python3', '/perl', '/nc', '/ncat', '/base64']
+        condition: parent and child
+      level: high
+    x-note: Portable form of the same logic, for platforms that consume Sigma.
+- id: q-02
+  purpose: Bursts of large POST requests to PHP endpoints that end in HTTP 500, per source
+  phase: execute
+  depends_on: []
+  logic_summary: The bug triggers an out-of-memory fatal error, so attempts look like large POSTs answered
+    with HTTP 500.
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADJVM0M7RD7W3B54Y0PBD8]
+    routing:
+    - {store: retained, max_age_days: 365}
+    parameters:
+    - *id002
+    - *id003
+    - {name: min_bytes, type: long, source: config, value: 1048576}
+    max_rows: 2000
+    expected_columns:
+    - {name: ClientIP, type: string}
+    - {name: Host, type: string}
+    - {name: Hour, type: datetime}
+    - {name: Posts, type: long}
+    - {name: Errors500, type: long}
+    - {name: MaxBytes, type: long}
+    - {name: UserAgents, type: dynamic}
+    query: |
+      AGWAccessLogs
+      | where TimeGenerated between ({{window_start}} .. {{window_end}})
+      | where HttpMethod == "POST" and RequestUri has ".php"
+      | where ReceivedBytes >= {{min_bytes}}
+      | summarize Posts = count(), Errors500 = countif(HttpStatus == 500), MaxBytes = max(ReceivedBytes),
+          UserAgents = make_set(UserAgent, 10)
+          by ClientIP, Host, Hour = bin(TimeGenerated, 1h)
+      | where Errors500 >= 5
+      | take 2000
+- id: q-03
+  purpose: Executable or hidden files written to temp directories by PHP workers
+  phase: execute
+  depends_on: [q-p01]
+  logic_summary: File creations under /tmp, /var/tmp or /dev/shm by a PHP worker or its child.
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADF6E0710RA1YGT8PC8PDN]
+    routing: *id004
+    parameters:
+    - *id002
+    - *id003
+    - *id001
+    max_rows: 2000
+    expected_columns:
+    - {name: DeviceName, type: string}
+    - {name: FolderPath, type: string}
+    - {name: FileName, type: string}
+    - {name: SHA256, type: string}
+    - {name: InitiatingProcessFileName, type: string}
+    - {name: FirstSeen, type: datetime}
+    query: |
+      DeviceFileEvents
+      | where TimeGenerated between ({{window_start}} .. {{window_end}})
+      | where DeviceName in~ ({{host_list}})
+      | where ActionType == "FileCreated"
+      | where FolderPath startswith "/tmp/" or FolderPath startswith "/var/tmp/" or FolderPath startswith "/dev/shm/"
+      | where InitiatingProcessFileName startswith "php" or InitiatingProcessParentFileName startswith "php"
+      | summarize FirstSeen = min(TimeGenerated) by DeviceName, FolderPath, FileName, SHA256, InitiatingProcessFileName
+      | take 2000
+- id: q-04
+  purpose: Outbound connections to public IPs from the PHP worker process tree on hosts flagged by q-01
+  phase: execute
+  depends_on: [q-01]
+  logic_summary: Pivot on hosts from q-01 results and list public destinations contacted by the PHP process
+    tree.
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADH110HQ8Q2ME0AM8XGM65]
+    routing: *id004
+    parameters:
+    - *id002
+    - *id003
+    - name: pivot_hosts
+      type: string_list
+      source: results
+      from: q-01.DeviceName
+      escaping: string_literal
+    max_rows: 1000
+    expected_columns:
+    - {name: DeviceName, type: string}
+    - {name: InitiatingProcessFileName, type: string}
+    - {name: RemoteIP, type: string}
+    - {name: RemotePort, type: int}
+    - {name: Connections, type: long}
+    - {name: FirstSeen, type: datetime}
+    - {name: LastSeen, type: datetime}
+    query: |
+      DeviceNetworkEvents
+      | where TimeGenerated between ({{window_start}} .. {{window_end}})
+      | where DeviceName in~ ({{pivot_hosts}})
+      | where RemoteIPType == "Public"
+      | where InitiatingProcessParentFileName startswith "php" or InitiatingProcessFileName in~ ("curl", "wget", "sh", "bash")
+      | summarize Connections = count(), FirstSeen = min(TimeGenerated), LastSeen = max(TimeGenerated)
+          by DeviceName, InitiatingProcessFileName, RemoteIP, RemotePort
+      | take 1000
+criteria:
+  inconclusive_when:
+  - Endpoint telemetry missing or degraded on any in-scope host
+  - Achieved lookback shorter than intended for any scope segment
+  notability_rules:
+  - class at or above likely_malicious
+  - asset tagged crown_jewel
+  - any injection_attempt
+schedule: {cadence: once}
+act_plan:
+  expected_outcomes: [gap, detection, context_entry, risk]
+  dissemination:
+    audience: [hunt-team, detection-engineering, web-platform-owners]
+    tlp: amber
+history:
+- at: 2026-11-29T09:12:00Z
+  actor: workflow/hunt-research
+  change: created
+  to: proposed
+- at: 2026-11-29T15:31:00Z
+  actor: human/hunt-lead-1
+  change: edited
+  from: 1.0.0
+  to: 1.1.0
+  note: Added q-03 and q-04 to the execute phase
+- at: 2026-11-29T15:40:00Z
+  actor: human/hunt-lead-1
+  change: approved
+  from: proposed
+  to: approved

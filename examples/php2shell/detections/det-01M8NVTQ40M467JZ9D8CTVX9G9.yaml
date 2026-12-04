@@ -1,0 +1,57 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: detection
+id: det-01M8NVTQ40M467JZ9D8CTVX9G9
+title: Exploit-scanner user agent rule covers PHP2Shell scanning
+status: verified
+created: 2026-11-30T09:16:00Z
+modified: 2026-11-30T09:40:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-detection@1.1.0
+  model: <model id>
+  execution_ref: <execution id>
+reviewed_by: human/detection-lead-1
+reviewed_date: 2026-11-30T09:40:00Z
+tlp: amber+strict
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- type: corroborates
+  target: log-platform:rule/<scanner user agent rule id>
+detection_type: coverage_confirmed
+target_rule: log-platform:rule/<scanner user agent rule id>
+attack:
+  techniques:
+  - technique: attack:T1595.002
+    tactics: ['attack:TA0043']
+  detection_strategies: [<ids>]
+  analytics: ['<analytic id, T1595.002>']
+coverage_evidence:
+- type: run
+  ref: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  detail: Rule fired for 6 of 6 scanner sources found by q-02 in the lookback
+- {type: alerts, ref: 'log-platform:alerts/<query id>', detail: 412 alerts}
+verification:
+  method: hunt_corroboration
+  ref: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  at: 2026-11-30T09:16:00Z
+fingerprint: 900c1e750363297cbf514c891880b9ff6a9cf760244b90219718a535fcb3c13c
+history:
+- at: 2026-11-30T09:16:00Z
+  actor: workflow/hunt-act
+  change: created
+  to: proposed
+- at: 2026-11-30T09:33:00Z
+  actor: human/detection-lead-1
+  change: accepted
+  from: proposed
+  to: accepted
+- at: 2026-11-30T09:40:00Z
+  actor: human/detection-lead-1
+  change: verified
+  from: accepted
+  to: verified
