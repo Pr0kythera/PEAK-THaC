@@ -619,40 +619,7 @@
           "entities": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "enum": [
-                    "host",
-                    "account",
-                    "ip",
-                    "process",
-                    "file_hash",
-                    "url",
-                    "domain",
-                    "application",
-                    "other"
-                  ]
-                },
-                "id": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string"
-                },
-                "trust": {
-                  "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/trust"
-                }
-              },
-              "patternProperties": {
-                "^x-": {}
-              },
-              "additionalProperties": false,
-              "required": [
-                "type",
-                "id",
-                "trust"
-              ]
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/entity"
             },
             "minItems": 1
           },
@@ -789,40 +756,7 @@
           "entities": {
             "type": "array",
             "items": {
-              "type": "object",
-              "properties": {
-                "type": {
-                  "enum": [
-                    "host",
-                    "account",
-                    "ip",
-                    "process",
-                    "file_hash",
-                    "url",
-                    "domain",
-                    "application",
-                    "other"
-                  ]
-                },
-                "id": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string"
-                },
-                "trust": {
-                  "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/trust"
-                }
-              },
-              "patternProperties": {
-                "^x-": {}
-              },
-              "additionalProperties": false,
-              "required": [
-                "type",
-                "id",
-                "trust"
-              ]
+              "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/entity"
             }
           },
           "first_seen": {
@@ -1329,6 +1263,23 @@
                 "query_id",
                 "change",
                 "source"
+              ]
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "enum": [
+                    "new_hunt",
+                    "re_hunt"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "summary"
               ]
             }
           }

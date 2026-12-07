@@ -1,0 +1,266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:gap",
+  "title": "Gap",
+  "description": "One coverage shortfall, deduplicated by fingerprint.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "accepted",
+              "wont_fix"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "not": {
+          "properties": {
+            "status": {
+              "enum": [
+                "open"
+              ]
+            }
+          },
+          "required": [
+            "status"
+          ]
+        }
+      },
+      "then": {
+        "required": [
+          "remediation"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "verified"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "verification"
+        ]
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "gap"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "triaged",
+        "accepted",
+        "in_progress",
+        "resolved",
+        "verified",
+        "rejected",
+        "wont_fix",
+        "duplicate"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/gap_id"
+    },
+    "gap_type": {
+      "enum": [
+        "visibility",
+        "data_quality",
+        "detection_missing",
+        "detection_weakness",
+        "process"
+      ]
+    },
+    "coverage_cell": {
+      "type": "object",
+      "properties": {
+        "analytics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "attack_platforms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "environments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "applications": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ctx_id"
+          }
+        },
+        "asset_groups": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ctx_id"
+          }
+        },
+        "data_components": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/technique_pair"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "analytics",
+        "attack_platforms",
+        "environments",
+        "applications",
+        "asset_groups",
+        "data_components"
+      ]
+    },
+    "fingerprint": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/sha256"
+    },
+    "priority": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/score_with_components"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "run_ref": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/run_id"
+          },
+          "at": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
+          },
+          "detail": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "run_ref",
+          "at",
+          "detail"
+        ]
+      },
+      "minItems": 1
+    },
+    "remediation": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "enum": [
+              "onboard_data",
+              "fix_parser",
+              "extend_retention",
+              "detection",
+              "risk"
+            ]
+          },
+          "ref": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ref"
+          },
+          "summary": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "ref"
+        ]
+      }
+    },
+    "work_item": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/external_link"
+    },
+    "verification": {
+      "type": "object",
+      "properties": {
+        "method": {
+          "type": "string"
+        },
+        "ref": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ref"
+        },
+        "at": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "ref",
+        "at"
+      ]
+    }
+  },
+  "required": [
+    "history",
+    "gap_type",
+    "coverage_cell",
+    "fingerprint",
+    "priority",
+    "observations"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

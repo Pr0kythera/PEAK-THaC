@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:systems",
+  "title": "config/systems.yaml",
+  "description": "Aliases for external systems and data stores. Product names live only here.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.\\d+$"
+    },
+    "systems": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?!(attack|cve|url)$)[a-z][a-z0-9-]*$"
+      },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "case_management",
+              "work_tracking",
+              "risk_register",
+              "change_management",
+              "log_platform",
+              "asset_inventory",
+              "identity_directory",
+              "vulnerability_management",
+              "knowledge_base",
+              "orchestration",
+              "other"
+            ]
+          },
+          "status_map": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "type"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "other"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "description"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    "stores": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^(?!(attack|cve|url)$)[a-z][a-z0-9-]*$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "system": {
+            "type": "string"
+          },
+          "max_age_days": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "system",
+          "max_age_days"
+        ]
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "systems"
+  ]
+}

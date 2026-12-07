@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:hunt-as-code:schema:0.2:context_entry",
+  "$id": "urn:hunt-as-code:schema:0.3:context_entry",
   "title": "Context entry",
   "description": "One typed assertion about one subject in the organisation.",
   "type": "object",
   "allOf": [
     {
-      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope"
     },
     {
       "if": {
@@ -55,18 +55,7 @@
         "required": [
           "reviewed_by",
           "reviewed_date"
-        ],
-        "properties": {
-          "corroboration": {
-            "contains": {
-              "properties": {
-                "method": {
-                  "const": "human"
-                }
-              }
-            }
-          }
-        }
+        ]
       }
     },
     {
@@ -106,7 +95,7 @@
       ]
     },
     "id": {
-      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ctx_id"
     },
     "subject": {
       "type": "object",
@@ -114,7 +103,7 @@
         "type": {
           "enum": [
             "host",
-            "identity",
+            "account",
             "application",
             "asset_group",
             "network_range",
@@ -242,10 +231,10 @@
             "type": "string"
           },
           "actor": {
-            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/actor"
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/actor"
           },
           "at": {
-            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
           },
           "result": {
             "type": "string"
@@ -272,16 +261,16 @@
       "type": "object",
       "properties": {
         "observed_at": {
-          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
         },
         "ttl_days": {
           "type": "integer"
         },
         "valid_until": {
-          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
         },
         "last_confirmed": {
-          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
         }
       },
       "patternProperties": {
@@ -307,7 +296,7 @@
     "conflicts": {
       "type": "array",
       "items": {
-        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+        "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ctx_id"
       }
     },
     "permitted_uses": {

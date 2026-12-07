@@ -1,0 +1,49 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+# Baseline summary evidence (Q7). Read only by the baseline builder and reviewers.
+schema_version: 0.3.0
+kind: evidence
+id: evd-01M4D4D9E0K32AX01YRCBYSSRC
+title: 'Baseline statistics: public destinations of PHP web servers'
+status: sealed
+created: 2026-10-08T06:50:00Z
+modified: 2026-10-08T06:50:00Z
+author: {type: agent, identity: workflow/hunt-execute}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-execute
+  workflow_version: 14
+  prompt_version: execute-planner@3.2.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber+strict
+relationships:
+- {type: derived_from, target: run-01M4D1HQR0GJ701N8DJQJ075W2}
+- {type: references, target: bsl-01M4D4ZKC04955ABJ7HCC61Y41}
+run_ref: run-01M4D1HQR0GJ701N8DJQJ075W2
+purpose: baseline_summary
+baseline_ref: bsl-01M4D4ZKC04955ABJ7HCC61Y41
+caps: {max_rows_per_query: 25, max_cell_chars: 512}
+blocks:
+- query_id: q-b01
+  executed_query_sha256: ba0954135683cd1d2f7636090b0f1013c656eb2810418e59ab40a28aa9d817de
+  window:
+    start: 2026-08-01T00:00:00Z
+    end: 2026-10-01T00:00:00Z
+  rows_total: 3
+  rows_embedded: 3
+  columns: [RemoteIP, RemotePort, Hosts, Days]
+  rows:
+  - RemoteIP: {value: 192.0.2.10, trust: trusted}
+    RemotePort: 443
+    Hosts: 19
+    Days: 54
+  - RemoteIP: {value: 192.0.2.20, trust: trusted}
+    RemotePort: 443
+    Hosts: 15
+    Days: 54
+  - RemoteIP: {value: 198.51.100.200, trust: trusted}
+    RemotePort: 80
+    Hosts: 4
+    Days: 12
+marker_scan: {hits: 0}

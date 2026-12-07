@@ -1,0 +1,24 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+# Trust anchor for confirmed_malicious (S36). Protect this file with code owners.
+schema_version: 0.3.0
+query_only_capabilities:
+- log_query
+- dataset_query
+- siem_search
+- telemetry_review
+- log_review
+- sql_query
+producers:
+  hunt-pipeline:
+    type: service
+    capabilities: [log_query, dataset_query]
+    description: The automated hunt workflows. Query access only, so it can never confirm.
+  ir-team:
+    type: team
+    capabilities: [host_forensics, memory_forensics, malware_analysis]
+    description: 'Incident response: disk and memory acquisition on in-scope hosts.'
+  app-owners:
+    type: team
+    capabilities: [owner_confirmation]
+    description: Application owners confirming expected or unexpected behaviour.

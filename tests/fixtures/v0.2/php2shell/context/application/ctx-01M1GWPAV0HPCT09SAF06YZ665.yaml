@@ -1,0 +1,60 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: context_entry
+id: ctx-01M1GWPAV0HPCT09SAF06YZ665
+title: Partner API application
+status: promoted
+created: 2026-09-02T11:05:00Z
+modified: 2026-11-02T08:00:00Z
+author: {type: agent, identity: workflow/context-sync}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: context-sync
+  workflow_version: 3
+  prompt_version: none-deterministic
+  model: none
+  execution_ref: <execution id>
+tlp: amber
+subject:
+  type: application
+  key: cmdb:<application id>
+  display_name: Partner API
+assertion:
+  predicate: member_of
+  value:
+    environment: cloud-b
+    account: <account id>
+    criticality_tier: 2
+    internet_facing: true
+effect: increases_hunting
+source:
+  type: asset_inventory
+  ref: cmdb:<application id>
+  trust: trusted
+  extracted_by: deterministic
+confidence: 1.0
+corroboration:
+- method: deterministic_check
+  ref: <cloud resource inventory>
+  actor: workflow/context-sync
+  at: 2026-09-02T11:05:00Z
+  result: match
+validity:
+  observed_at: 2026-11-02T08:00:00Z
+  ttl_days: 180
+  last_confirmed: 2026-11-02T08:00:00Z
+permitted_uses: [scoping, scoring]
+history:
+- at: 2026-09-02T11:05:00Z
+  actor: workflow/context-sync
+  change: created
+  to: candidate
+- at: 2026-09-02T11:05:04Z
+  actor: workflow/context-sync
+  change: promoted
+  from: candidate
+  to: promoted
+- at: 2026-11-02T08:00:00Z
+  actor: workflow/context-sync
+  change: reconfirmed

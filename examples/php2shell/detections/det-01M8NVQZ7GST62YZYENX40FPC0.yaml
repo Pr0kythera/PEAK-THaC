@@ -1,6 +1,6 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: detection
 id: det-01M8NVQZ7GST62YZYENX40FPC0
 title: Extend the web shell rule to Linux PHP workers
@@ -39,19 +39,28 @@ change:
   narrowing: false
   diff_labels: [widened_scope]
 backtest:
-  window: {start: !!timestamp '2026-10-31T00:00:00Z', end: !!timestamp '2026-11-30T00:00:00Z'}
+  window:
+    start: 2026-10-31T00:00:00Z
+    end: 2026-11-30T00:00:00Z
   alerts_total: 14
   alerts_per_day: 0.47
   true_positives: 1
   known_benign: 13
   known_benign_refs: [ctx-01M8NV6JK0GC9PJ5F5V344AQ6S]
 entity_mapping:
-- {entity_type: host, field: DeviceName}
-- {entity_type: process, field: ProcessCommandLine}
+- entity_type: host
+  identifiers: {hostname: DeviceName}
+  strength: weak
 work_item:
   ref: backlog:18452
   external_status: Active
   last_synced: 2026-12-04T06:00:00Z
+disposition:
+  verdict: promote
+  reason: Widens an existing rule to a platform it missed; backtest noise is explained by one known deployment
+    hook.
+  decided_by: human/detection-lead-1
+  decided_at: 2026-11-30T09:33:00Z
 fingerprint: 8c787b0cc8f953aa8ef63edf0a07137f156f6a1782418a819e093556073eae9a
 history:
 - at: 2026-11-30T09:14:30Z

@@ -1,0 +1,61 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: gap
+id: gap-01M8NVKCR0H2BQ012MYQQ3ZRMQ
+title: No detection for PHP worker processes spawning shells or downloaders on Linux
+status: triaged
+created: 2026-11-30T09:12:00Z
+modified: 2026-12-01T09:10:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-detection@1.1.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber+strict
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- {type: related_to, target: gap-01M8NVQ1Y0KDZRCQQTSYKVRT3D}
+gap_type: detection_missing
+coverage_cell:
+  analytics: ['<analytic id, T1059.004 linux>']
+  attack_platforms: [linux]
+  environments: [cloud-a, cloud-b]
+  applications: [ctx-01M1GWD5W0VFSVQZHS7CMCBMVP, ctx-01M1GWPAV0HPCT09SAF06YZ665]
+  asset_groups: [ctx-01M5HYPBY06NM03KCCPFHN89JJ]
+  data_components: [<attack data component - process creation>]
+  techniques:
+  - technique: attack:T1190
+    tactics: ['attack:TA0001']
+  - technique: attack:T1059.004
+    tactics: ['attack:TA0002']
+fingerprint: 24611681242942e3292db0b75de65f9aa0b7b2cb81c21893ae5fbcc9a0e9d2fa
+priority:
+  score: 0.84
+  components:
+    technique_prevalence: 0.4
+    confirmed_in_environment: 1.0
+    asset_criticality: 0.7
+    existing_coverage: 0.0
+observations:
+- run_ref: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  at: 2026-11-30T09:12:00Z
+  detail: The web-a-07 activity on 2026-11-14 raised no alert; no enabled rule matches it
+remediation:
+- kind: detection
+  ref: det-01M8NVMA1GK4526NTXPPAHVZ68
+  summary: New rule proposed
+history:
+- at: 2026-11-30T09:12:00Z
+  actor: workflow/hunt-act
+  change: created
+  to: open
+- at: 2026-12-01T09:10:00Z
+  actor: workflow/backlog-sync
+  change: status
+  from: open
+  to: triaged
+  note: Follows the status of the remediating detection's work item

@@ -1,6 +1,6 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: context_entry
 id: ctx-01M8NV6JK0GC9PJ5F5V344AQ6S
 title: Deployment hook runs bash from PHP workers on Customer Portal hosts
@@ -49,7 +49,9 @@ corroboration:
   actor: workflow/context-check
   at: 2026-11-30T09:05:31Z
   result: match
-validity: {observed_at: !!timestamp '2026-11-30T09:05:00Z', ttl_days: 90}
+validity:
+  observed_at: 2026-11-30T09:05:00Z
+  ttl_days: 90
 permitted_uses: [scoping]
 history:
 - at: 2026-11-30T09:05:00Z

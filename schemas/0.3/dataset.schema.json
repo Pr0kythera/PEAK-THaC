@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:dataset",
+  "title": "Dataset",
+  "description": "A data catalogue entry: fields, trust, health and routing.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope"
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "dataset"
+    },
+    "status": {
+      "enum": [
+        "active",
+        "degraded",
+        "missing",
+        "retired"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ds_id"
+    },
+    "name": {
+      "type": "string"
+    },
+    "routing": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/routing_entry"
+      },
+      "minItems": 1
+    },
+    "description": {
+      "type": "string",
+      "maxLength": 300
+    },
+    "data_components": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "population_ratio": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "sensitivity": {
+            "enum": [
+              "none",
+              "personal",
+              "secret"
+            ]
+          },
+          "trust": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/trust"
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "type",
+          "trust"
+        ]
+      },
+      "minItems": 1
+    },
+    "retention_days": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "latency": {
+      "type": "object",
+      "properties": {
+        "p95_minutes": {
+          "type": "number"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false
+    },
+    "coverage": {
+      "type": "object",
+      "properties": {
+        "entities_reporting": {
+          "type": "integer"
+        },
+        "entities_expected": {
+          "type": "integer"
+        },
+        "entity_type": {
+          "type": "string"
+        },
+        "scope_ref": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ctx_id"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "entities_reporting",
+        "entities_expected",
+        "entity_type"
+      ]
+    },
+    "health": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "enum": [
+            "ok",
+            "degraded",
+            "missing"
+          ]
+        },
+        "last_event": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
+        },
+        "checked_at": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/timestamp"
+        },
+        "checked_by": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ref"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "checked_at"
+      ]
+    }
+  },
+  "required": [
+    "history",
+    "name",
+    "routing",
+    "description",
+    "data_components",
+    "fields",
+    "retention_days",
+    "health"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

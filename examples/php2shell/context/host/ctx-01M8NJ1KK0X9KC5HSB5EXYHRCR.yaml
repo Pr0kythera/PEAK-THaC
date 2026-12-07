@@ -1,6 +1,6 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: context_entry
 id: ctx-01M8NJ1KK0X9KC5HSB5EXYHRCR
 title: web-a-07 ran a PHP2Shell-vulnerable PHP build until 2026-11-27
@@ -43,7 +43,9 @@ corroboration:
   actor: workflow/hunt-prepare
   at: 2026-11-30T06:25:02Z
   result: match
-validity: {observed_at: !!timestamp '2026-11-30T06:25:00Z', ttl_days: 30}
+validity:
+  observed_at: 2026-11-30T06:25:00Z
+  ttl_days: 30
 permitted_uses: [scoping, scoring]
 history:
 - at: 2026-11-30T06:25:00Z

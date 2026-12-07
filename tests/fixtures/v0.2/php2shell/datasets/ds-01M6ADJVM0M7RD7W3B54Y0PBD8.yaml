@@ -1,0 +1,86 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: dataset
+id: ds-01M6ADJVM0M7RD7W3B54Y0PBD8
+title: AGWAccessLogs
+status: degraded
+created: 2026-11-01T02:04:00Z
+modified: 2026-11-30T06:05:00Z
+author: {type: agent, identity: workflow/dataset-profiler}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: dataset-profiler
+  workflow_version: 4
+  prompt_version: none-deterministic
+  model: none
+  execution_ref: <execution id>
+tlp: amber
+relationships:
+- type: derived_from
+  target: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  note: Last profiled during this run's Prepare phase
+name: AGWAccessLogs
+routing:
+- {store: retained, max_age_days: 365}
+description: HTTP access logs from the web gateway in front of the Customer Portal.
+data_components: [<attack data component - application log content>]
+fields:
+- name: ClientIp
+  type: string
+  population_ratio: 1.0
+  sensitivity: none
+  trust: trusted
+- name: Host
+  type: string
+  population_ratio: 1.0
+  sensitivity: none
+  trust: untrusted
+- name: RequestUri
+  type: string
+  population_ratio: 1.0
+  sensitivity: personal
+  trust: untrusted
+- name: HttpMethod
+  type: string
+  population_ratio: 1.0
+  sensitivity: none
+  trust: trusted
+- name: HttpStatus
+  type: int
+  population_ratio: 1.0
+  sensitivity: none
+  trust: trusted
+- name: UserAgent
+  type: string
+  population_ratio: 0.98
+  sensitivity: none
+  trust: untrusted
+- name: ReceivedBytes
+  type: long
+  population_ratio: 1.0
+  sensitivity: none
+  trust: trusted
+retention_days: {retained: 365}
+coverage:
+  entities_reporting: 1
+  entities_expected: 2
+  entity_type: application
+  scope_ref: ctx-01M5HYPBY06NM03KCCPFHN89JJ
+  note: Covers the Customer Portal gateway only; no Partner API equivalent.
+health:
+  status: degraded
+  last_event: 2026-11-30T05:59:55Z
+  checked_at: 2026-11-30T06:05:00Z
+  checked_by: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+history:
+- at: 2026-11-01T02:04:00Z
+  actor: workflow/dataset-profiler
+  change: created
+  to: active
+- at: 2026-11-30T06:05:00Z
+  actor: workflow/dataset-profiler
+  change: status
+  from: active
+  to: degraded
+  note: Coverage below expectation

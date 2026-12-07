@@ -71,11 +71,13 @@
       "properties": {
         "max_rows_per_query": {
           "type": "integer",
-          "maximum": 25
+          "minimum": 1,
+          "maximum": 100
         },
         "max_cell_chars": {
           "type": "integer",
-          "maximum": 512
+          "minimum": 64,
+          "maximum": 2048
         }
       },
       "patternProperties": {
@@ -106,7 +108,7 @@
           },
           "rows_embedded": {
             "type": "integer",
-            "maximum": 25
+            "maximum": 100
           },
           "columns": {
             "type": "array",
@@ -127,7 +129,7 @@
                         "anyOf": [
                           {
                             "type": "string",
-                            "maxLength": 512
+                            "maxLength": 2048
                           },
                           {
                             "type": "number"
@@ -136,7 +138,7 @@
                             "type": "array",
                             "items": {
                               "type": "string",
-                              "maxLength": 512
+                              "maxLength": 2048
                             }
                           }
                         ]
@@ -175,7 +177,7 @@
                 ]
               }
             },
-            "maxItems": 25
+            "maxItems": 100
           }
         },
         "patternProperties": {

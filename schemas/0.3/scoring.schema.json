@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:scoring",
+  "title": "config/scoring.yaml",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.\\d+$"
+    },
+    "notability": {
+      "type": "object",
+      "properties": {
+        "weights": {
+          "type": "object",
+          "properties": {
+            "k": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "d": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "a": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "r": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "m": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "k",
+            "d",
+            "a",
+            "r",
+            "m"
+          ]
+        },
+        "class_values": {
+          "type": "object",
+          "properties": {
+            "suspicious": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "likely_malicious": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "injection_attempt": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "confirmed_malicious": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "suspicious",
+            "likely_malicious",
+            "injection_attempt",
+            "confirmed_malicious"
+          ]
+        },
+        "threshold": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "always_escalate_classes": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "suspicious",
+              "likely_malicious",
+              "confirmed_malicious",
+              "injection_attempt"
+            ]
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "weights",
+        "class_values",
+        "threshold",
+        "always_escalate_classes"
+      ]
+    },
+    "risk_matrix": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "type": "array",
+          "items": {
+            "type": "integer"
+          },
+          "minItems": 2
+        },
+        "severity_bands": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "scale",
+        "severity_bands"
+      ]
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "notability",
+    "risk_matrix"
+  ]
+}

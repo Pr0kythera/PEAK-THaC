@@ -1,0 +1,138 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:policy",
+  "title": "config/policy.yaml",
+  "description": "Organisation policy. Values may be raised up to the ceilings fixed by the schemas.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.\\d+$"
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "max_rows_per_query": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 25
+        },
+        "max_cell_chars": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 2048,
+          "default": 512
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "max_rows_per_query",
+        "max_cell_chars"
+      ]
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "require_human_corroboration_for_reducing_entries": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "require_human_corroboration_for_reducing_entries"
+      ]
+    },
+    "assurance": {
+      "type": "object",
+      "properties": {
+        "reasonable_requires": {
+          "type": "object",
+          "properties": {
+            "detection_goal_met": {
+              "type": "boolean",
+              "default": true
+            },
+            "all_controls_pass": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "detection_goal_met",
+            "all_controls_pass"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "reasonable_requires"
+      ]
+    },
+    "confirmation": {
+      "type": "object",
+      "properties": {
+        "attestor_must_differ": {
+          "type": "boolean",
+          "default": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "attestor_must_differ"
+      ]
+    },
+    "pod": {
+      "type": "object",
+      "properties": {
+        "report_bands": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "minItems": 1,
+          "uniqueItems": true,
+          "description": "Band edges used to round detection probability in reports"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "report_bands"
+      ]
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence",
+    "context",
+    "assurance",
+    "confirmation",
+    "pod"
+  ]
+}

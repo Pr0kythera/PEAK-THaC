@@ -1,6 +1,6 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: detection
 id: det-01M8NVMA1GK4526NTXPPAHVZ68
 title: PHP worker spawning shells or download tools on Linux
@@ -37,8 +37,9 @@ implementations:
     DeviceProcessEvents
     | where InitiatingProcessFileName startswith "php" or InitiatingProcessFileName in~ ("httpd", "apache2", "lsphp", "frankenphp")
     | where FileName in~ ("sh", "bash", "dash", "curl", "wget", "python3", "perl", "nc", "ncat", "base64")
-    | extend AccountName = InitiatingProcessAccountName
-    | project TimeGenerated, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+    | extend AccountName = InitiatingProcessAccountName, AccountDomain = InitiatingProcessAccountDomain
+    | project TimeGenerated, DeviceName, AccountName, AccountDomain, InitiatingProcessFileName, FileName,
+        ProcessId, ProcessCreationTime, ProcessCommandLine
 - language: sigma
   datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
   query: |
@@ -55,7 +56,9 @@ implementations:
       condition: parent and child
     level: high
 backtest:
-  window: {start: !!timestamp '2026-10-31T00:00:00Z', end: !!timestamp '2026-11-30T00:00:00Z'}
+  window:
+    start: 2026-10-31T00:00:00Z
+    end: 2026-11-30T00:00:00Z
   alerts_total: 12
   alerts_per_day: 0.4
   true_positives: 1
@@ -63,15 +66,25 @@ backtest:
   known_benign_refs: [ctx-01M8NV6JK0GC9PJ5F5V344AQ6S]
   note: All 11 benign alerts match a candidate context entry, so no exclusion is proposed yet.
 entity_mapping:
-- {entity_type: host, field: DeviceName}
-- {entity_type: account, field: AccountName}
-- {entity_type: process, field: ProcessCommandLine}
+- entity_type: host
+  identifiers: {hostname: DeviceName}
+  strength: weak
+- entity_type: account
+  identifiers: {name: AccountName, nt_domain: AccountDomain}
+  strength: strong
+- entity_type: process
+  identifiers:
+    host: DeviceName
+    process_id: ProcessId
+    creation_time: ProcessCreationTime
+    command_line: ProcessCommandLine
+  strength: strong
 suggested_settings: {frequency: PT1H, lookback: PT1H, severity: high}
 work_item:
   ref: backlog:18453
   external_status: New
   last_synced: 2026-12-04T06:00:00Z
-fingerprint: 7b3e97dd847e1b0f6fbb2ade1c3a25dd117e66fc5f6102236249799dc1bc6ace
+fingerprint: f757a243161c14e8f055495c7d15b843065deb08e825c64863a59858f723cbc5
 history:
 - at: 2026-11-30T09:12:30Z
   actor: workflow/hunt-act

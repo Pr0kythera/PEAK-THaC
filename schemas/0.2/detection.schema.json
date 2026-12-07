@@ -265,30 +265,7 @@
     "entity_mapping": {
       "type": "array",
       "items": {
-        "type": "object",
-        "properties": {
-          "entity_type": {
-            "enum": [
-              "host",
-              "account",
-              "ip",
-              "process",
-              "file",
-              "url"
-            ]
-          },
-          "field": {
-            "type": "string"
-          }
-        },
-        "patternProperties": {
-          "^x-": {}
-        },
-        "additionalProperties": false,
-        "required": [
-          "entity_type",
-          "field"
-        ]
+        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/entity_mapping"
       },
       "minItems": 1
     },

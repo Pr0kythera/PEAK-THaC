@@ -1,0 +1,152 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.3.0
+kind: hunt_run
+id: run-01M4D1HQR0GJ701N8DJQJ075W2
+title: Outbound destinations of internet-facing PHP web servers - run 1
+status: completed
+created: 2026-10-08T06:00:00Z
+modified: 2026-10-08T09:30:00Z
+author: {type: agent, identity: workflow/hunt-execute}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-execute
+  workflow_version: 14
+  prompt_version: execute-planner@3.2.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber
+relationships:
+- {type: instance_of, target: hunt-01M3Y0WW80CZJYWWSNM0B65RPE}
+hunt_ref: {id: hunt-01M3Y0WW80CZJYWWSNM0B65RPE, version: 1.0.0}
+intake:
+  request_ref: null
+  scheduled_slot:
+    date: 2026-10-08
+    peak_type: baseline
+timeline:
+  queued: 2026-10-08T06:00:00Z
+  prepare_started: 2026-10-08T06:01:00Z
+  execute_started: 2026-10-08T06:10:00Z
+  act_started: 2026-10-08T06:58:00Z
+  completed: 2026-10-08T07:05:00Z
+scope_resolved:
+  applications: [ctx-01M1GWD5W0VFSVQZHS7CMCBMVP, ctx-01M1GWPAV0HPCT09SAF06YZ665]
+  asset_groups: [ctx-01M5HYPBY06NM03KCCPFHN89JJ]
+  context_used:
+  - ctx-01M1GWD5W0VFSVQZHS7CMCBMVP
+  - ctx-01M1GWPAV0HPCT09SAF06YZ665
+  - ctx-01M5HYPBY06NM03KCCPFHN89JJ
+  hosts_total: 23
+lookback:
+  intended:
+    start: 2026-10-01T00:00:00Z
+    end: 2026-10-08T00:00:00Z
+  achieved:
+    start: 2026-10-01T00:00:00Z
+    end: 2026-10-08T00:00:00Z
+prepare:
+  feasible: true
+  dataset_checks:
+  - {dataset: ds-01M6ADH110HQ8Q2ME0AM8XGM65, status: ok}
+  coverage:
+  - entity_type: host
+    data_type: network
+    expected: 23
+    reporting: 19
+    missing: [web-b-05, web-b-06, web-b-07, web-b-08]
+execution:
+  iterations: 1
+  queries:
+  - query_id: q-b01
+    definition_version: 1.0.0
+    language: kql
+    template_sha256: b7fdcfc7efd706d651d51f319bb5439e6c8914689c9b1f30b5da23e6f906028e
+    executed_query_sha256: f23636cd48711f20e515b6ce7b5ec3a0f3feb863fb68d07b0454c963c34a1472
+    parameters_used:
+      window_start: 2026-10-01T00:00:00Z
+      window_end: 2026-10-08T00:00:00Z
+      host_list: scope_resolved.hosts (23)
+    dry_run: {status: ok, fixer_attempts: 0}
+    slices:
+    - store: recent
+      window:
+        start: 2026-10-01T00:00:00Z
+        end: 2026-10-08T00:00:00Z
+      status: ok
+      row_count: 41
+      partial: false
+      duration_ms: 3100
+  positive_controls:
+  - query_id: q-b01
+    method: synthetic
+    ref: case-mgmt:emulation-egress-01
+    planted: 3
+    matched: 3
+    status: pass
+assessment:
+  pod:
+  - segment: {entity_type: host, data_type: network}
+    coverage: {reporting: 19, expected: 23}
+    recall: {matched: 3, planted: 3}
+    pod: 0.83
+outcome:
+  result: null_supported
+  summary: The baseline was built from August and September and checked against the first week of October.
+    One new destination appeared, on web-a-03, and matched an approved change.
+  assurance: limited
+  likelihood: unlikely
+  confidence:
+    level: moderate
+    basis: Planted destinations were all flagged, but four hosts send no network telemetry.
+  statement: Based on the procedures performed, no unexplained public destination was reached by the 19
+    reporting PHP web servers between 1 and 8 October. Four Partner API hosts were not covered.
+findings: []
+finding_groups: []
+ruled_out:
+- id: rul-01M4D4PED036FFDTZXFDJP3W6J
+  subject:
+    entities:
+    - type: host
+      identifiers: {hostname: web-a-03}
+      strength: weak
+      role: source
+      trust: trusted
+  verdict: benign
+  reason: New destination is the vendor package mirror used by approved change CHG-7790.
+  query_refs: [q-b01]
+analysis_protocol: {context_exposure: after_rows, judge: agent}
+stopped_by: plan_complete
+outcomes:
+  gaps: []
+  detections: []
+  context: []
+  risks: []
+  baselines:
+  - id: bsl-01M4D4ZKC04955ABJ7HCC61Y41
+    title: Public destinations of internet-facing PHP web servers
+    type: host
+    action: created
+    status_at_run: draft
+reporting:
+  report: hunts/hunt-01M3Y0WW80CZJYWWSNM0B65RPE/runs/run-01M4D1HQR0GJ701N8DJQJ075W2.md
+  dissemination:
+    lists: [dl-hunt-team]
+    tlp: amber
+    sent_at: 2026-10-08T09:35:00Z
+gates:
+- step: baseline_validation
+  mode: always
+  decision: approve
+  actor: human/hunt-lead-1
+  at: 2026-10-08T09:30:00Z
+budget:
+  limits: {queries: 10, iterations: 2}
+  consumed: {queries: 3, iterations: 1}
+  exceeded: []
+  handover_ref: null
+security:
+  untrusted_fields_seen: []
+  injection_marker_hits: []
+  egress_blocks: 0
+  canary_hits: 0

@@ -1,0 +1,68 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: context_entry
+id: ctx-01M5HYPBY06NM03KCCPFHN89JJ
+title: Internet-facing PHP web hosts
+status: promoted
+created: 2026-10-22T14:02:00Z
+modified: 2026-11-29T06:00:00Z
+author: {type: agent, identity: workflow/context-build}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: context-build
+  workflow_version: 5
+  prompt_version: none-deterministic
+  model: none
+  execution_ref: <execution id>
+reviewed_by: human/hunt-lead-1
+reviewed_date: 2026-10-22T16:30:00Z
+tlp: amber
+subject:
+  type: asset_group
+  key: group/internet-facing-php
+  display_name: Internet-facing PHP web hosts
+assertion:
+  predicate: member_of
+  value:
+    members_rule: inventory internet_facing = true AND software inventory includes php
+    member_count: 23
+    members: [web-a-01..15, web-b-01..08]
+effect: increases_hunting
+source:
+  type: asset_inventory
+  ref: cmdb:<query id>
+  trust: trusted
+  extracted_by: deterministic
+confidence: 0.95
+corroboration:
+- method: second_source
+  ref: <endpoint software inventory>
+  actor: workflow/context-build
+  at: 2026-10-22T14:02:00Z
+  result: partial_match
+  note: 19 of 23 members in endpoint inventory
+- method: human
+  ref: promotion review
+  actor: human/hunt-lead-1
+  at: 2026-10-22T16:30:00Z
+  result: accepted
+validity:
+  observed_at: 2026-11-29T06:00:00Z
+  ttl_days: 30
+  last_confirmed: 2026-11-29T06:00:00Z
+permitted_uses: [scoping, scoring]
+history:
+- at: 2026-10-22T14:02:00Z
+  actor: workflow/context-build
+  change: created
+  to: candidate
+- at: 2026-10-22T16:30:00Z
+  actor: human/hunt-lead-1
+  change: promoted
+  from: candidate
+  to: promoted
+  note: Partial corroboration accepted; inventory is authoritative for membership
+- at: 2026-11-29T06:00:00Z
+  actor: workflow/context-build
+  change: reconfirmed

@@ -1,7 +1,7 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
 # Note: q-02 deliberately ships with a column-name bug (ClientIP) that the run's fixer catches.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: hunt
 id: hunt-01M8K96NR073XRWWKKD7PR53DW
 title: PHP2Shell exploitation of internet-facing PHP web servers
@@ -29,6 +29,16 @@ tags: [php2shell, web-tier, initial-access]
 slug: php2shell-webserver-exploitation
 version: 1.1.0
 peak_type: hypothesis
+question: test
+technique: rule
+detection_goal:
+  target_pod: 0.8
+  period_days: 70
+  behaviour: PHP worker processes spawning shells, interpreters or download tools
+stop_rule:
+  goal_met: true
+  budget: true
+  futility: Further iterations cannot raise coverage because the shortfall is missing telemetry
 origin:
   trigger: self_research
   request_ref: null
@@ -43,7 +53,8 @@ research:
     publisher: F5 Labs
     retrieved: 2026-11-29
     claims:
-    - {type: patch_released, value: 2026-10-21}
+    - type: patch_released
+      value: 2026-10-21
     - {type: exploitation_attempts_observed, value: true}
     - type: scanner_user_agents
       value: [php2shell-scan/1.0, php2shell-scanner/1.0]
@@ -79,6 +90,13 @@ peak:
   null_hypothesis:
   - No shell, interpreter or downloader children of PHP workers in the achieved lookback
   - No executable writes to temp directories by the PHP worker process tree
+  alternatives:
+  - id: alt-1
+    explanation: Deployment hooks legitimately run bash from PHP workers during releases.
+    discriminating_evidence: Executions line up with an approved change record and run only the hook script.
+  - id: alt-2
+    explanation: Scanner traffic crashes PHP workers (HTTP 500) without gaining code execution.
+    discriminating_evidence: No child processes, file writes or new outbound connections follow the burst.
 attack:
   release: v18
   techniques:
@@ -99,7 +117,9 @@ scope_template:
   exclusions: []
 lookback_policy:
   rule: cve_disclosure
-  anchors: {disclosure_date: 2026-10-21, earliest_itw: 2026-10-21}
+  anchors:
+    disclosure_date: 2026-10-21
+    earliest_itw: 2026-10-21
   pre_disclosure_buffer_days: 30
   per_asset_end: patch_date_plus_1d
   max_days: 365
@@ -128,8 +148,7 @@ queries:
     routing:
     - {store: recent, max_age_days: 30}
     parameters:
-    - &id001
-      name: host_list
+    - name: host_list
       type: string_list
       source: builder
       from: scope_resolved.hosts
@@ -154,13 +173,17 @@ queries:
   implementations:
   - language: kql
     datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
-    routing: &id004
+    routing:
     - {store: recent, max_age_days: 30}
     - {store: retained, max_age_days: 365}
     parameters:
-    - &id002 {name: window_start, type: datetime, source: builder}
-    - &id003 {name: window_end, type: datetime, source: builder}
-    - *id001
+    - {name: window_start, type: datetime, source: builder}
+    - {name: window_end, type: datetime, source: builder}
+    - name: host_list
+      type: string_list
+      source: builder
+      from: scope_resolved.hosts
+      escaping: string_literal
     max_rows: 2000
     expected_columns:
     - {name: DeviceName, type: string}
@@ -208,8 +231,8 @@ queries:
     routing:
     - {store: retained, max_age_days: 365}
     parameters:
-    - *id002
-    - *id003
+    - {name: window_start, type: datetime, source: builder}
+    - {name: window_end, type: datetime, source: builder}
     - {name: min_bytes, type: long, source: config, value: 1048576}
     max_rows: 2000
     expected_columns:
@@ -238,11 +261,17 @@ queries:
   implementations:
   - language: kql
     datasets: [ds-01M6ADF6E0710RA1YGT8PC8PDN]
-    routing: *id004
+    routing:
+    - {store: recent, max_age_days: 30}
+    - {store: retained, max_age_days: 365}
     parameters:
-    - *id002
-    - *id003
-    - *id001
+    - {name: window_start, type: datetime, source: builder}
+    - {name: window_end, type: datetime, source: builder}
+    - name: host_list
+      type: string_list
+      source: builder
+      from: scope_resolved.hosts
+      escaping: string_literal
     max_rows: 2000
     expected_columns:
     - {name: DeviceName, type: string}
@@ -269,10 +298,12 @@ queries:
   implementations:
   - language: kql
     datasets: [ds-01M6ADH110HQ8Q2ME0AM8XGM65]
-    routing: *id004
+    routing:
+    - {store: recent, max_age_days: 30}
+    - {store: retained, max_age_days: 365}
     parameters:
-    - *id002
-    - *id003
+    - {name: window_start, type: datetime, source: builder}
+    - {name: window_end, type: datetime, source: builder}
     - name: pivot_hosts
       type: string_list
       source: results

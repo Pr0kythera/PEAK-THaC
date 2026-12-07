@@ -1,0 +1,427 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:baseline",
+  "title": "Baseline",
+  "description": "S38. A versioned reference of normal, built and checked (Phase I) before use (Phase II).",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope"
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "validated",
+              "active"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "validated",
+              "active"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "build": {
+            "properties": {
+              "cleanliness_checks": {
+                "items": {
+                  "properties": {
+                    "result": {
+                      "const": "pass"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "attacker_influence": {
+            "const": "high"
+          }
+        },
+        "required": [
+          "attacker_influence"
+        ]
+      },
+      "then": {
+        "properties": {
+          "build": {
+            "properties": {
+              "windows": {
+                "minItems": 2
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "baseline"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "validated",
+        "active",
+        "expired",
+        "retired"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/bsl_id"
+    },
+    "version": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/semver"
+    },
+    "population": {
+      "type": "object",
+      "properties": {
+        "entity_type": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/entity_type"
+        },
+        "selector": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "datasets": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ds_id"
+          },
+          "minItems": 1
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "entity_type",
+        "selector",
+        "datasets"
+      ]
+    },
+    "metric": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "hunt_ref": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/hunt_id"
+        },
+        "query_id": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/query_id"
+        },
+        "grain": {
+          "enum": [
+            "entity_hour",
+            "entity_day",
+            "entity_week",
+            "population_day"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "hunt_ref",
+        "query_id",
+        "grain"
+      ]
+    },
+    "build": {
+      "type": "object",
+      "properties": {
+        "windows": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/window"
+          },
+          "minItems": 1,
+          "description": "Non-adjacent windows reduce the chance that one compromise shapes the baseline"
+        },
+        "exclusions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "reason": {
+                "enum": [
+                  "known_incident",
+                  "maintenance",
+                  "outage",
+                  "test_activity",
+                  "other"
+                ]
+              },
+              "ref": {
+                "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ref"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "reason"
+            ]
+          }
+        },
+        "method": {
+          "enum": [
+            "stack_count",
+            "frequency",
+            "percentile",
+            "time_series",
+            "other"
+          ]
+        },
+        "method_detail": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "robust": {
+          "type": "boolean"
+        },
+        "cleanliness_checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "enum": [
+                  "windows_agree",
+                  "known_bad_absent",
+                  "change_records_reviewed",
+                  "threat_intel_sweep",
+                  "outlier_review",
+                  "other"
+                ]
+              },
+              "result": {
+                "enum": [
+                  "pass",
+                  "fail"
+                ]
+              },
+              "ref": {
+                "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/ref"
+              },
+              "note": {
+                "type": "string",
+                "maxLength": 300
+              }
+            },
+            "patternProperties": {
+              "^x-": {}
+            },
+            "additionalProperties": false,
+            "required": [
+              "check",
+              "result"
+            ]
+          },
+          "minItems": 1
+        },
+        "summary_ref": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/evd_id"
+        },
+        "built_by_run": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/run_id"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "windows",
+        "method",
+        "robust",
+        "cleanliness_checks",
+        "summary_ref",
+        "built_by_run"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "method": {
+                "const": "other"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "method_detail"
+            ]
+          }
+        }
+      ]
+    },
+    "validity": {
+      "type": "object",
+      "properties": {
+        "valid_from": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/date"
+        },
+        "valid_until": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/date"
+        },
+        "invalidated_by": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "software_change",
+              "population_change",
+              "data_source_change",
+              "incident",
+              "other"
+            ]
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "valid_from",
+        "valid_until"
+      ]
+    },
+    "monitoring": {
+      "type": "object",
+      "properties": {
+        "deviation_rule": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "enum": [
+                "rank",
+                "threshold",
+                "shewhart",
+                "cusum",
+                "ewma",
+                "other"
+              ]
+            },
+            "parameters": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              }
+            },
+            "detail": {
+              "type": "string",
+              "maxLength": 300
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "parameters"
+          ]
+        },
+        "false_alarm_budget": {
+          "type": "object",
+          "properties": {
+            "expected_per_run": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "patternProperties": {
+            "^x-": {}
+          },
+          "additionalProperties": false,
+          "required": [
+            "expected_per_run"
+          ]
+        },
+        "tuned_on": {
+          "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/window"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "deviation_rule",
+        "false_alarm_budget",
+        "tuned_on"
+      ]
+    },
+    "attacker_influence": {
+      "enum": [
+        "none",
+        "low",
+        "high"
+      ]
+    },
+    "supersedes": {
+      "$ref": "urn:hunt-as-code:schema:0.3:envelope#/$defs/bsl_id"
+    }
+  },
+  "required": [
+    "history",
+    "version",
+    "population",
+    "metric",
+    "build",
+    "validity",
+    "monitoring",
+    "attacker_influence"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

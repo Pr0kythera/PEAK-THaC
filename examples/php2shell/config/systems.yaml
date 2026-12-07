@@ -1,7 +1,7 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
 # Organisation-specific: map each alias to your own products outside the schema.
-schema_version: 0.2.0
+schema_version: 0.3.0
 systems:
   case-mgmt: {type: case_management}
   backlog:

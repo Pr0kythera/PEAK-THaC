@@ -1,0 +1,330 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:context_entry",
+  "title": "Context entry",
+  "description": "One typed assertion about one subject in the organisation.",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope"
+    },
+    {
+      "if": {
+        "allOf": [
+          {
+            "properties": {
+              "status": {
+                "enum": [
+                  "promoted"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          {
+            "anyOf": [
+              {
+                "properties": {
+                  "effect": {
+                    "const": "reduces_hunting"
+                  }
+                },
+                "required": [
+                  "effect"
+                ]
+              },
+              {
+                "properties": {
+                  "permitted_uses": {
+                    "contains": {
+                      "const": "suppression"
+                    }
+                  }
+                },
+                "required": [
+                  "permitted_uses"
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewed_by",
+          "reviewed_date"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "promoted"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "corroboration": {
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ],
+  "properties": {
+    "kind": {
+      "const": "context_entry"
+    },
+    "status": {
+      "enum": [
+        "candidate",
+        "promoted",
+        "rejected",
+        "expired",
+        "superseded",
+        "revoked"
+      ]
+    },
+    "id": {
+      "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+    },
+    "subject": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "host",
+            "account",
+            "application",
+            "asset_group",
+            "network_range",
+            "software",
+            "process",
+            "data_source"
+          ]
+        },
+        "key": {
+          "type": "string"
+        },
+        "display_name": {
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "key",
+        "display_name"
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "properties": {
+        "predicate": {
+          "enum": [
+            "owned_by",
+            "member_of",
+            "criticality_tier",
+            "crown_jewel",
+            "internet_facing",
+            "runs_software",
+            "approved_tool",
+            "expected_behaviour",
+            "data_source_present",
+            "business_hours"
+          ]
+        },
+        "value": {}
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "predicate",
+        "value"
+      ]
+    },
+    "effect": {
+      "enum": [
+        "neutral",
+        "increases_hunting",
+        "reduces_hunting"
+      ]
+    },
+    "source": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "asset_inventory",
+            "vulnerability_management",
+            "identity_directory",
+            "endpoint_inventory",
+            "people_risk",
+            "case_management",
+            "knowledge_base",
+            "hunt_run",
+            "human"
+          ]
+        },
+        "ref": {
+          "type": "string"
+        },
+        "trust": {
+          "enum": [
+            "trusted",
+            "semi_trusted",
+            "untrusted"
+          ]
+        },
+        "extracted_by": {
+          "enum": [
+            "deterministic",
+            "reader_agent",
+            "human"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "ref",
+        "trust",
+        "extracted_by"
+      ]
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "corroboration": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "enum": [
+              "deterministic_check",
+              "second_source",
+              "human"
+            ]
+          },
+          "ref": {
+            "type": "string"
+          },
+          "actor": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/actor"
+          },
+          "at": {
+            "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+          },
+          "result": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 300
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "method",
+          "ref",
+          "actor",
+          "at",
+          "result"
+        ]
+      }
+    },
+    "validity": {
+      "type": "object",
+      "properties": {
+        "observed_at": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+        },
+        "ttl_days": {
+          "type": "integer"
+        },
+        "valid_until": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+        },
+        "last_confirmed": {
+          "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/timestamp"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "observed_at"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "ttl_days"
+          ]
+        },
+        {
+          "required": [
+            "valid_until"
+          ]
+        }
+      ]
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "$ref": "urn:hunt-as-code:schema:0.2:envelope#/$defs/ctx_id"
+      }
+    },
+    "permitted_uses": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "scoping",
+          "scoring",
+          "suppression"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "history",
+    "subject",
+    "assertion",
+    "effect",
+    "source",
+    "confidence",
+    "corroboration",
+    "validity",
+    "permitted_uses"
+  ],
+  "patternProperties": {
+    "^x-": {}
+  },
+  "unevaluatedProperties": false
+}

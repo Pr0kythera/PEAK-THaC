@@ -1,0 +1,6 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+# Organisation policy. Values may be raised up to the ceilings in the schemas (100 rows, 2048 characters).
+schema_version: 0.2.0
+evidence: {max_rows_per_query: 25, max_cell_chars: 512}
+context: {require_human_corroboration_for_reducing_entries: true}

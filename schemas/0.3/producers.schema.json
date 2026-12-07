@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.3:producers",
+  "title": "config/producers.yaml",
+  "description": "S36 and Q5. Who can confirm a finding, and with what. The trust anchor for confirmed_malicious: protect this file with code owners. Capabilities that only read the log corpus can be listed, but never satisfy a confirmation; the checker holds the same list.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.3\\.\\d+$"
+    },
+    "query_only_capabilities": {
+      "const": [
+        "log_query",
+        "dataset_query",
+        "siem_search",
+        "telemetry_review",
+        "log_review",
+        "sql_query"
+      ]
+    },
+    "producers": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]*$"
+      },
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "enum": [
+              "tool",
+              "team",
+              "service",
+              "person"
+            ]
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
+          }
+        },
+        "patternProperties": {
+          "^x-": {}
+        },
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "capabilities"
+        ]
+      }
+    }
+  },
+  "patternProperties": {
+    "^x-": {}
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "query_only_capabilities",
+    "producers"
+  ]
+}

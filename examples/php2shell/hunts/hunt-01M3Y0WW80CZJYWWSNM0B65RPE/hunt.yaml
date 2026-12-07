@@ -1,0 +1,99 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.3.0
+kind: hunt
+id: hunt-01M3Y0WW80CZJYWWSNM0B65RPE
+title: Outbound destinations of internet-facing PHP web servers
+status: active
+created: 2026-10-02T10:00:00Z
+modified: 2026-10-08T09:30:00Z
+author: {type: human, identity: human/hunt-lead-1}
+reviewed_by: human/hunt-lead-1
+reviewed_date: 2026-10-02T11:00:00Z
+tlp: amber
+relationships:
+- {type: covers, target: 'attack:T1071.001'}
+tags: [baseline, web-tier, egress]
+slug: php-web-server-outbound-destinations
+version: 1.0.0
+peak_type: baseline
+question: characterise
+technique: statistical
+stop_rule: {budget: true}
+baseline_ref: bsl-01M4D4ZKC04955ABJ7HCC61Y41
+origin:
+  trigger: manual
+  request_ref: null
+  topic:
+    name: Web tier egress
+    type: behaviour
+    refs: ['attack:T1071.001']
+peak:
+  question: Which public destinations do internet-facing PHP servers normally reach, and which are new?
+  metric: Distinct public destination and port pairs per host per day
+  entity_keys: [DeviceName, RemoteIP, RemotePort]
+  method: stack_count
+  normal_window_days: 54
+  evaluation_window_days: 7
+  deviation_rule: Flag a destination seen on no more than 2 hosts in the baseline and absent from it
+attack:
+  release: v18
+  techniques:
+  - technique: attack:T1071.001
+    tactics: ['attack:TA0011']
+  detection_strategies: [<ids>]
+  analytics: [<ids>]
+scope_template:
+  environments: [cloud-a, cloud-b]
+  attack_platforms: [linux]
+  applications: [ctx-01M1GWD5W0VFSVQZHS7CMCBMVP, ctx-01M1GWPAV0HPCT09SAF06YZ665]
+  asset_groups: [ctx-01M5HYPBY06NM03KCCPFHN89JJ]
+  identity_groups: []
+  exclusions: []
+lookback_policy: {rule: baseline_30_7, max_days: 90}
+data_requirements:
+- data_component: <attack data component - network connection creation>
+  datasets: [ds-01M6ADH110HQ8Q2ME0AM8XGM65]
+  required_fields: [RemoteIP, RemotePort, RemoteIPType]
+queries:
+- id: q-b01
+  purpose: Count public destinations per host
+  phase: execute
+  depends_on: []
+  logic_summary: Stack public destination and port pairs per host per day
+  implementations:
+  - language: kql
+    datasets: [ds-01M6ADH110HQ8Q2ME0AM8XGM65]
+    parameters:
+    - {name: window_start, type: datetime, source: builder}
+    - {name: window_end, type: datetime, source: builder}
+    - name: host_list
+      type: string_list
+      source: builder
+      from: scope_resolved.hosts
+      escaping: string_literal
+    max_rows: 5000
+    query: |
+      DeviceNetworkEvents
+      | where TimeGenerated between ({{window_start}} .. {{window_end}})
+      | where DeviceName in ({{host_list}}) and RemoteIPType == "Public"
+      | summarize Days = dcount(bin(TimeGenerated, 1d)), Connections = count() by DeviceName, RemoteIP, RemotePort
+criteria:
+  inconclusive_when: [Network telemetry missing on any in-scope host]
+schedule: {cadence: weekly}
+history:
+- at: 2026-10-02T10:00:00Z
+  actor: human/hunt-lead-1
+  change: created
+  to: draft
+- at: 2026-10-02T11:00:00Z
+  actor: human/hunt-lead-1
+  change: approved
+  from: draft
+  to: approved
+- at: 2026-10-08T09:30:00Z
+  actor: human/hunt-lead-1
+  change: activated
+  from: approved
+  to: active
+  note: Baseline validated; weekly runs scheduled

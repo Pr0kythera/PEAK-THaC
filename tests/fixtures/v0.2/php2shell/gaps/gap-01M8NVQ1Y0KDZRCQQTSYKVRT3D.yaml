@@ -1,0 +1,59 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: gap
+id: gap-01M8NVQ1Y0KDZRCQQTSYKVRT3D
+title: Existing web shell rule only covers Windows web server workers
+status: triaged
+created: 2026-11-30T09:14:00Z
+modified: 2026-12-01T09:10:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-detection@1.1.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber+strict
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- {type: related_to, target: gap-01M8NVKCR0H2BQ012MYQQ3ZRMQ}
+- {type: references, target: 'log-platform:rule/<web shell rule id>'}
+gap_type: detection_weakness
+coverage_cell:
+  analytics: ['<analytic id, T1505.003 linux>']
+  attack_platforms: [linux]
+  environments: [cloud-a, cloud-b]
+  applications: [ctx-01M1GWD5W0VFSVQZHS7CMCBMVP, ctx-01M1GWPAV0HPCT09SAF06YZ665]
+  asset_groups: [ctx-01M5HYPBY06NM03KCCPFHN89JJ]
+  data_components: [<attack data component - process creation>]
+  techniques:
+  - technique: attack:T1505.003
+    tactics: ['attack:TA0003']
+fingerprint: da6caefcee08e1611642500052a15e31c51cb8bfa05bbe17cd08df7d0ed63dd6
+priority:
+  score: 0.71
+  components:
+    technique_prevalence: 0.4
+    confirmed_in_environment: 1.0
+    asset_criticality: 0.7
+    existing_coverage: 0.3
+observations:
+- run_ref: run-01M8NGKTR0VTR5V2XBWQJZBQAT
+  at: 2026-11-30T09:14:00Z
+  detail: Rule filters on one Windows worker process name; Linux PHP workers never match
+remediation:
+- kind: detection
+  ref: det-01M8NVQZ7GST62YZYENX40FPC0
+  summary: Rule change proposed
+history:
+- at: 2026-11-30T09:14:00Z
+  actor: workflow/hunt-act
+  change: created
+  to: open
+- at: 2026-12-01T09:10:00Z
+  actor: workflow/backlog-sync
+  change: status
+  from: open
+  to: triaged

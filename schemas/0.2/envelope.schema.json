@@ -1,0 +1,4758 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:hunt-as-code:schema:0.2:envelope",
+  "title": "Hunt-as-Code common envelope",
+  "description": "Fields shared by every record. Kind schemas reference this and close the object.",
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^0\\.2\\.\\d+$"
+    },
+    "kind": {
+      "enum": [
+        "hunt",
+        "hunt_run",
+        "evidence",
+        "context_entry",
+        "gap",
+        "detection",
+        "risk",
+        "dataset"
+      ]
+    },
+    "id": {
+      "$ref": "#/$defs/record_id"
+    },
+    "title": {
+      "type": "string",
+      "maxLength": 120
+    },
+    "status": {
+      "type": "string"
+    },
+    "created": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "modified": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "author": {
+      "$ref": "#/$defs/author"
+    },
+    "provenance": {
+      "$ref": "#/$defs/provenance"
+    },
+    "reviewed_by": {
+      "$ref": "#/$defs/human"
+    },
+    "reviewed_date": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "tlp": {
+      "$ref": "#/$defs/tlp"
+    },
+    "relationships": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/relationship"
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "history": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/history_entry"
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "kind",
+    "id",
+    "title",
+    "status",
+    "created",
+    "modified",
+    "author",
+    "tlp"
+  ],
+  "dependentRequired": {
+    "reviewed_by": [
+      "reviewed_date"
+    ],
+    "reviewed_date": [
+      "reviewed_by"
+    ]
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "author": {
+            "properties": {
+              "type": {
+                "const": "agent"
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "provenance"
+        ]
+      }
+    }
+  ],
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}Z$",
+      "description": "RFC 3339 UTC timestamp, whole seconds"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+    },
+    "semver": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "record_id": {
+      "type": "string",
+      "pattern": "^(hunt|run|evd|ctx|gap|det|rsk|ds|fnd)-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "hunt_id": {
+      "type": "string",
+      "pattern": "^hunt-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "run_id": {
+      "type": "string",
+      "pattern": "^run-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "evd_id": {
+      "type": "string",
+      "pattern": "^evd-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "ctx_id": {
+      "type": "string",
+      "pattern": "^ctx-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "gap_id": {
+      "type": "string",
+      "pattern": "^gap-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "det_id": {
+      "type": "string",
+      "pattern": "^det-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "rsk_id": {
+      "type": "string",
+      "pattern": "^rsk-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "ds_id": {
+      "type": "string",
+      "pattern": "^ds-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "fnd_id": {
+      "type": "string",
+      "pattern": "^fnd-[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "query_id": {
+      "type": "string",
+      "pattern": "^q-[a-z0-9-]+$"
+    },
+    "external_ref": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*:.+$",
+      "description": "Reserved namespace (attack:, cve:, url:) or a system alias from config/systems.yaml"
+    },
+    "ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/record_id"
+        },
+        {
+          "$ref": "#/$defs/external_ref"
+        }
+      ]
+    },
+    "nullable_ref": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ref"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "identity": {
+      "type": "string",
+      "pattern": "^(workflow|human)/[A-Za-z0-9._-]+$"
+    },
+    "human": {
+      "type": "string",
+      "pattern": "^human/[A-Za-z0-9._-]+$"
+    },
+    "actor": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/identity"
+        },
+        {
+          "const": "auto"
+        }
+      ]
+    },
+    "tlp": {
+      "enum": [
+        "clear",
+        "green",
+        "amber",
+        "amber+strict",
+        "red"
+      ]
+    },
+    "trust": {
+      "enum": [
+        "trusted",
+        "untrusted"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "not": {
+        "pattern": "(https?://|\\]\\(|!\\[)"
+      },
+      "maxLength": 1000,
+      "description": "Validated free text: no URLs, markdown links or images"
+    },
+    "short_text": {
+      "type": "string",
+      "not": {
+        "pattern": "(https?://|\\]\\(|!\\[)"
+      },
+      "maxLength": 500
+    },
+    "window": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "end": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ]
+    },
+    "author": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "agent",
+            "human"
+          ]
+        },
+        "identity": {
+          "$ref": "#/$defs/identity"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "identity"
+      ]
+    },
+    "provenance": {
+      "type": "object",
+      "properties": {
+        "pipeline_version": {
+          "$ref": "#/$defs/semver"
+        },
+        "workflow": {
+          "type": "string"
+        },
+        "workflow_version": {
+          "type": [
+            "integer",
+            "string"
+          ]
+        },
+        "prompt_version": {
+          "type": "string"
+        },
+        "model": {
+          "type": "string"
+        },
+        "execution_ref": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "pipeline_version",
+        "workflow",
+        "workflow_version",
+        "prompt_version",
+        "model",
+        "execution_ref"
+      ]
+    },
+    "relationship": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "enum": [
+            "instance_of",
+            "derived_from",
+            "references",
+            "supersedes",
+            "related_to",
+            "discovered",
+            "corroborates",
+            "contradicts",
+            "escalated_to",
+            "tracked_by",
+            "covers",
+            "uses_data",
+            "addresses"
+          ]
+        },
+        "target": {
+          "$ref": "#/$defs/ref"
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 300
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "target"
+      ]
+    },
+    "history_entry": {
+      "type": "object",
+      "properties": {
+        "at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "change": {
+          "type": "string"
+        },
+        "from": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "to": {
+          "type": [
+            "string",
+            "number",
+            "null"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 500
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "at",
+        "actor",
+        "change"
+      ]
+    },
+    "technique": {
+      "type": "string",
+      "pattern": "^attack:T\\d{4}(\\.\\d{3})?$"
+    },
+    "tactic": {
+      "type": "string",
+      "pattern": "^attack:TA\\d{4}$"
+    },
+    "technique_pair": {
+      "type": "object",
+      "properties": {
+        "technique": {
+          "$ref": "#/$defs/technique"
+        },
+        "tactics": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/tactic"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "technique",
+        "tactics"
+      ]
+    },
+    "attack": {
+      "type": "object",
+      "properties": {
+        "release": {
+          "type": "string",
+          "pattern": "^v\\d+(\\.\\d+)?$"
+        },
+        "techniques": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/technique_pair"
+          },
+          "minItems": 1
+        },
+        "detection_strategies": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "analytics": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "techniques"
+      ]
+    },
+    "routing_entry": {
+      "type": "object",
+      "properties": {
+        "store": {
+          "type": "string"
+        },
+        "max_age_days": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "store"
+      ]
+    },
+    "parameter": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "type": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "builder",
+            "config",
+            "results"
+          ]
+        },
+        "from": {
+          "type": "string"
+        },
+        "escaping": {
+          "enum": [
+            "string_literal",
+            "identifier",
+            "none"
+          ]
+        },
+        "value": {
+          "type": [
+            "string",
+            "number",
+            "boolean"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type",
+        "source"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "source": {
+                "const": "results"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "escaping"
+            ],
+            "properties": {
+              "escaping": {
+                "enum": [
+                  "string_literal",
+                  "identifier"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    },
+    "column": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "type": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "type"
+      ]
+    },
+    "implementation": {
+      "type": "object",
+      "properties": {
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]*$",
+          "description": "Query language, e.g. kql, spl, esql, sql, sigma"
+        },
+        "datasets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ds_id"
+          }
+        },
+        "routing": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/routing_entry"
+          }
+        },
+        "parameters": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/parameter"
+          }
+        },
+        "max_rows": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expected_columns": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/column"
+          }
+        },
+        "query": {
+          "type": "string"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "language",
+        "query"
+      ]
+    },
+    "external_link": {
+      "type": "object",
+      "properties": {
+        "ref": {
+          "$ref": "#/$defs/external_ref"
+        },
+        "external_status": {
+          "type": "string"
+        },
+        "last_synced": {
+          "$ref": "#/$defs/timestamp"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "ref",
+        "external_status",
+        "last_synced"
+      ]
+    },
+    "score_with_components": {
+      "type": "object",
+      "properties": {
+        "score": {
+          "type": "number"
+        },
+        "components": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "score"
+      ]
+    },
+    "entity_type": {
+      "enum": [
+        "account",
+        "host",
+        "mailbox",
+        "cloud_resource",
+        "security_group",
+        "application",
+        "ip",
+        "network_range",
+        "url",
+        "domain",
+        "file",
+        "file_hash",
+        "process",
+        "registry_key",
+        "registry_value",
+        "malware",
+        "mail_message",
+        "other"
+      ]
+    },
+    "entity": {
+      "type": "object",
+      "properties": {
+        "type": {
+          "$ref": "#/$defs/entity_type"
+        },
+        "type_detail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "identifiers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": [
+              "string",
+              "integer"
+            ]
+          }
+        },
+        "strength": {
+          "enum": [
+            "strong",
+            "weak"
+          ]
+        },
+        "role": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "trust": {
+          "$ref": "#/$defs/trust"
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "identifiers",
+        "strength",
+        "trust"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "account"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "name",
+                    "upn_suffix",
+                    "nt_domain",
+                    "dns_domain",
+                    "sid",
+                    "directory_object_id",
+                    "host"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "account"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "upn_suffix"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "account"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "upn_suffix"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "host"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "hostname",
+                    "netbios_name",
+                    "nt_domain",
+                    "dns_domain",
+                    "cloud_resource_id",
+                    "agent_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "host"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cloud_resource_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "agent_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "host"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cloud_resource_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "agent_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mailbox"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "primary_address"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "mailbox"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "primary_address"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mailbox"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cloud_resource"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "resource_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "cloud_resource"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "resource_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "cloud_resource"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "security_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "distinguished_name",
+                    "sid",
+                    "directory_object_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "security_group"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "distinguished_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "security_group"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "application"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "app_id",
+                    "name",
+                    "instance_name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "application"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "app_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "app_id",
+                      "instance_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "instance_name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "application"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "ip"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "address",
+                    "scope"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ip"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "ip"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "network_range"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "cidr",
+                    "scope"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "network_range"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "network_range"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "url"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "url"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "url"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ],
+                    "properties": {
+                      "url": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*://"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "url"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "domain_name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "domain"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "domain_name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "domain"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "directory",
+                    "name",
+                    "host"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "file"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "file"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file_hash"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "algorithm",
+                    "value"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "file_hash"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "algorithm",
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "file_hash"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "process"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "host",
+                    "process_id",
+                    "creation_time",
+                    "command_line",
+                    "parent_process_id",
+                    "image_file",
+                    "image_hash"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "process"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "parent_process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "process"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "parent_process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "registry_key"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "hive",
+                    "key"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "registry_key"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hive",
+                      "key"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "registry_key"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "registry_value"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "key",
+                    "name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "registry_value"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "key",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "registry_value"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "key",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "malware"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "name",
+                    "category"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "malware"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "category"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "malware"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mail_message"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "message_id",
+                    "recipient"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "type": {
+                    "const": "mail_message"
+                  }
+                },
+                "required": [
+                  "type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "message_id",
+                      "recipient"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "mail_message"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "type": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "then": {
+            "required": [
+              "type_detail"
+            ]
+          }
+        }
+      ]
+    },
+    "entity_mapping": {
+      "type": "object",
+      "properties": {
+        "entity_type": {
+          "$ref": "#/$defs/entity_type"
+        },
+        "type_detail": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "identifiers": {
+          "type": "object",
+          "minProperties": 1,
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "strength": {
+          "enum": [
+            "strong",
+            "weak"
+          ]
+        }
+      },
+      "patternProperties": {
+        "^x-": {}
+      },
+      "additionalProperties": false,
+      "required": [
+        "entity_type",
+        "identifiers",
+        "strength"
+      ],
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "account"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "name",
+                    "upn_suffix",
+                    "nt_domain",
+                    "dns_domain",
+                    "sid",
+                    "directory_object_id",
+                    "host"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "account"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "upn_suffix"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "account"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "upn_suffix"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "host"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "hostname",
+                    "netbios_name",
+                    "nt_domain",
+                    "dns_domain",
+                    "cloud_resource_id",
+                    "agent_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "host"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cloud_resource_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "agent_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "host"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hostname",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "nt_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "netbios_name",
+                      "dns_domain"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cloud_resource_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "agent_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "mailbox"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "primary_address"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "mailbox"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "primary_address"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "mailbox"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "cloud_resource"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "resource_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "cloud_resource"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "resource_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "cloud_resource"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "security_group"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "distinguished_name",
+                    "sid",
+                    "directory_object_id"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "security_group"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "distinguished_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "sid"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory_object_id"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "security_group"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "application"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "app_id",
+                    "name",
+                    "instance_name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "application"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "app_id"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "app_id",
+                      "instance_name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "instance_name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "application"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "ip"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "address",
+                    "scope"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "ip"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "ip"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "address",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "network_range"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "cidr",
+                    "scope"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "network_range"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "network_range"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "cidr",
+                      "scope"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "url"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "url"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "url"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ],
+                    "properties": {
+                      "url": {
+                        "pattern": "^[A-Za-z][A-Za-z0-9+.-]*://"
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "url"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "url"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "domain"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "domain_name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "domain"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "domain_name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "domain"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "file"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "directory",
+                    "name",
+                    "host"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "file"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "file"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "directory",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "file_hash"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "algorithm",
+                    "value"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "file_hash"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "algorithm",
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "file_hash"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "process"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "host",
+                    "process_id",
+                    "creation_time",
+                    "command_line",
+                    "parent_process_id",
+                    "image_file",
+                    "image_hash"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "process"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "parent_process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "process"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "parent_process_id",
+                      "creation_time",
+                      "command_line"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "host",
+                      "process_id",
+                      "creation_time",
+                      "image_file"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "registry_key"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "hive",
+                    "key"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "registry_key"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "hive",
+                      "key"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "registry_key"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "registry_value"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "key",
+                    "name"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "registry_value"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "key",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "registry_value"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "weak"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name"
+                    ]
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "key",
+                      "name"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "malware"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "name",
+                    "category"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "malware"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "name",
+                      "category"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "malware"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "mail_message"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "identifiers": {
+                "propertyNames": {
+                  "enum": [
+                    "message_id",
+                    "recipient"
+                  ]
+                },
+                "minProperties": 1,
+                "additionalProperties": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "allOf": [
+              {
+                "properties": {
+                  "entity_type": {
+                    "const": "mail_message"
+                  }
+                },
+                "required": [
+                  "entity_type"
+                ]
+              },
+              {
+                "properties": {
+                  "strength": {
+                    "const": "strong"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "anyOf": [
+              {
+                "properties": {
+                  "identifiers": {
+                    "required": [
+                      "message_id",
+                      "recipient"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "mail_message"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "properties": {
+              "strength": {
+                "const": "strong"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "entity_type": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "entity_type"
+            ]
+          },
+          "then": {
+            "required": [
+              "type_detail"
+            ]
+          }
+        }
+      ]
+    }
+  }
+}

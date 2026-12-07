@@ -1,0 +1,96 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+schema_version: 0.2.0
+kind: detection
+id: det-01M8NVMA1GK4526NTXPPAHVZ68
+title: PHP worker spawning shells or download tools on Linux
+status: proposed
+created: 2026-11-30T09:12:30Z
+modified: 2026-12-01T09:10:00Z
+author: {type: agent, identity: workflow/hunt-act}
+provenance:
+  pipeline_version: 0.1.0
+  workflow: hunt-act
+  workflow_version: 7
+  prompt_version: act-detection@1.1.0
+  model: <model id>
+  execution_ref: <execution id>
+tlp: amber+strict
+relationships:
+- {type: discovered, target: run-01M8NGKTR0VTR5V2XBWQJZBQAT}
+- {type: addresses, target: gap-01M8NVKCR0H2BQ012MYQQ3ZRMQ}
+- {type: tracked_by, target: 'backlog:18453'}
+detection_type: new
+target_rule: null
+attack:
+  techniques:
+  - technique: attack:T1190
+    tactics: ['attack:TA0001']
+  - technique: attack:T1059.004
+    tactics: ['attack:TA0002']
+  detection_strategies: [<ids>]
+  analytics: ['<analytic id, T1059.004 linux>']
+implementations:
+- language: kql
+  datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
+  query: |
+    DeviceProcessEvents
+    | where InitiatingProcessFileName startswith "php" or InitiatingProcessFileName in~ ("httpd", "apache2", "lsphp", "frankenphp")
+    | where FileName in~ ("sh", "bash", "dash", "curl", "wget", "python3", "perl", "nc", "ncat", "base64")
+    | extend AccountName = InitiatingProcessAccountName, AccountDomain = InitiatingProcessAccountDomain
+    | project TimeGenerated, DeviceName, AccountName, AccountDomain, InitiatingProcessFileName, FileName,
+        ProcessId, ProcessCreationTime, ProcessCommandLine
+- language: sigma
+  datasets: [ds-01M6ADDBV0BYRMX39Z8Q72GFNX]
+  query: |
+    title: PHP worker spawns a shell or download tool
+    status: experimental
+    logsource:
+      product: linux
+      category: process_creation
+    detection:
+      parent:
+        ParentImage|endswith: ['/php-fpm', '/php-fpm8.4', '/php', '/php-cgi', '/httpd', '/apache2', '/lsphp', '/frankenphp']
+      child:
+        Image|endswith: ['/sh', '/bash', '/dash', '/curl', '/wget', '/python3', '/perl', '/nc', '/ncat', '/base64']
+      condition: parent and child
+    level: high
+backtest:
+  window:
+    start: 2026-10-31T00:00:00Z
+    end: 2026-11-30T00:00:00Z
+  alerts_total: 12
+  alerts_per_day: 0.4
+  true_positives: 1
+  known_benign: 11
+  known_benign_refs: [ctx-01M8NV6JK0GC9PJ5F5V344AQ6S]
+  note: All 11 benign alerts match a candidate context entry, so no exclusion is proposed yet.
+entity_mapping:
+- entity_type: host
+  identifiers: {hostname: DeviceName}
+  strength: weak
+- entity_type: account
+  identifiers: {name: AccountName, nt_domain: AccountDomain}
+  strength: strong
+- entity_type: process
+  identifiers:
+    host: DeviceName
+    process_id: ProcessId
+    creation_time: ProcessCreationTime
+    command_line: ProcessCommandLine
+  strength: strong
+suggested_settings: {frequency: PT1H, lookback: PT1H, severity: high}
+work_item:
+  ref: backlog:18453
+  external_status: New
+  last_synced: 2026-12-04T06:00:00Z
+fingerprint: f757a243161c14e8f055495c7d15b843065deb08e825c64863a59858f723cbc5
+history:
+- at: 2026-11-30T09:12:30Z
+  actor: workflow/hunt-act
+  change: created
+  to: proposed
+- at: 2026-11-30T09:34:15Z
+  actor: workflow/backlog-sync
+  change: work_item_created
+  note: backlog:18453

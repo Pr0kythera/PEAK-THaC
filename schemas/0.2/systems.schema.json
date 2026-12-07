@@ -38,6 +38,10 @@
             "additionalProperties": {
               "type": "string"
             }
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 200
           }
         },
         "patternProperties": {
@@ -46,6 +50,22 @@
         "additionalProperties": false,
         "required": [
           "type"
+        ],
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "type": {
+                  "const": "other"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "description"
+              ]
+            }
+          }
         ]
       }
     },

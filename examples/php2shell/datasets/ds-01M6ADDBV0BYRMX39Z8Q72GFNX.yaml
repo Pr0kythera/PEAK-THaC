@@ -1,6 +1,6 @@
-# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.3. No real hunt was performed.
 # Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
-schema_version: 0.2.0
+schema_version: 0.3.0
 kind: dataset
 id: ds-01M6ADDBV0BYRMX39Z8Q72GFNX
 title: DeviceProcessEvents

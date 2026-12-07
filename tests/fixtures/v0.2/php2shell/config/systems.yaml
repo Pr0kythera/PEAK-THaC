@@ -1,0 +1,21 @@
+# SYNTHETIC EXAMPLE - Hunt-as-Code schema v0.2. No real hunt was performed.
+# Organisation, hosts, tickets, cases and IDs are fictitious; IPs use RFC 5737 ranges.
+# Organisation-specific: map each alias to your own products outside the schema.
+schema_version: 0.2.0
+systems:
+  case-mgmt: {type: case_management}
+  backlog:
+    type: work_tracking
+    status_map:
+      New: triaged
+      Active: in_progress
+      Resolved: resolved
+      Closed: verified
+      Removed: rejected
+  risk-register: {type: risk_register}
+  change-mgmt: {type: change_management}
+  log-platform: {type: log_platform}
+  cmdb: {type: asset_inventory}
+stores:
+  recent: {system: log-platform, max_age_days: 30}
+  retained: {system: log-platform, max_age_days: 365}

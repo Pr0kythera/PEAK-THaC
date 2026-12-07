@@ -72,7 +72,18 @@
               "normal_window_days",
               "evaluation_window_days",
               "deviation_rule"
-            ]
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "stack_count",
+                  "frequency",
+                  "percentile",
+                  "time_series",
+                  "other"
+                ]
+              }
+            }
           }
         }
       }
@@ -97,6 +108,42 @@
               "training_window_days",
               "scoring_window_days",
               "threshold"
+            ],
+            "properties": {
+              "method": {
+                "enum": [
+                  "clustering",
+                  "classification",
+                  "anomaly_detection",
+                  "regression",
+                  "other"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "peak": {
+            "properties": {
+              "method": {
+                "const": "other"
+              }
+            },
+            "required": [
+              "method"
+            ]
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "peak": {
+            "required": [
+              "method_detail"
             ]
           }
         }
@@ -361,8 +408,14 @@
             "time_series",
             "clustering",
             "classification",
+            "anomaly_detection",
+            "regression",
             "other"
           ]
+        },
+        "method_detail": {
+          "type": "string",
+          "maxLength": 300
         },
         "normal_window_days": {
           "type": "integer"
